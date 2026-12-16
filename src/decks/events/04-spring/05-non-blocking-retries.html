@@ -48,7 +48,7 @@
       <div class="codelabel">Four lines to enable it</div>
 <pre><code class="language-java">@RetryableTopic(
     attempts = "4",
-    backoff = @Backoff(delay = 1000, multiplier = 4.0, maxDelay = 60000),
+    backOff = @BackOff(delay = 1000, multiplier = 4.0, maxDelay = 60000),  // spring-kafka's own
     exclude = { DeserializationException.class, IllegalArgumentException.class },
     dltStrategy = DltStrategy.FAIL_ON_ERROR,
     topicSuffixingStrategy = SUFFIX_WITH_INDEX_VALUE)
@@ -67,7 +67,8 @@ void dlt(OrderPlaced event,
     support.raiseTicket(event.orderId(), type + ": " + reason);   // a human owns it
 }</code></pre>
     </div>
-    <div class="note tip"><span class="lbl">When to use which</span><b>Blocking retry</b> (DefaultErrorHandler) when ordering matters and failures are rare and brief — a deadlock, a momentary network blip. <b>Non-blocking retry topics</b> when a downstream dependency can be down for minutes and you cannot stall the whole partition behind it. Most order-processing consumers want the first; most integration consumers calling third parties want the second.</div>
+    <div class="note tip"><span class="lbl">When to use which</span><b>Blocking retry</b> (DefaultErrorHandler) when ordering matters and failures are rare and brief — a deadlock, a momentary network blip. <b>Non-blocking retry topics</b> when a downstream dependency can be down for minutes and you cannot stall the whole partition behind it. Most order-processing consumers want the first; most integration consumers calling third parties want the second.
+      <p style="margin-top:10px"><span class="tag w">3.x</span> Spring Kafka 3 took Spring Retry's <code>backoff = @Backoff(...)</code>. Spring Kafka 4 dropped Spring Retry, so the attribute is <code>backOff</code> and the annotation is <code>org.springframework.kafka.annotation.BackOff</code>, which also takes <code>jitter</code>.</p></div>
   </div>
 </section>
 

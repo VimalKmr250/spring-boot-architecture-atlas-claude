@@ -1,14 +1,15 @@
 <section class="slide" data-sec="Kafka internals" data-title="Rebalancing">
   <h2>Rebalancing: the stop-the-world you can mostly avoid</h2>
-  <p class="dek">When group membership changes, partitions are reassigned. Historically that meant every consumer stopped. Three mechanisms have made this far less painful, and most teams are still on the old defaults.</p>
+  <p class="dek">When group membership changes, partitions are reassigned. Historically that meant every consumer stopped. Newer protocols have made this far less painful, and most teams are still on the old defaults.</p>
 
   <div class="tblwrap">
     <table class="tbl">
       <thead><tr><th>Protocol</th><th>Behaviour</th><th>Availability during rebalance</th><th>Status</th></tr></thead>
       <tbody>
         <tr><td>Eager (range / round-robin)</td><td>Every consumer revokes <b>all</b> partitions, then reassigns</td><td>Total pause for the whole group</td><td>Legacy default in older clients</td></tr>
-        <tr><td>Cooperative sticky</td><td>Only the partitions that must move are revoked; the rest keep flowing</td><td>Mostly uninterrupted</td><td>Use this on Kafka 3.x</td></tr>
+        <tr><td>Cooperative sticky</td><td>Only the partitions that must move are revoked; the rest keep flowing</td><td>Mostly uninterrupted</td><td>The best the classic protocol offers; Kafka 4.3+ warns that classic is on its way out (KIP-1274)</td></tr>
         <tr><td>KIP-848 consumer protocol</td><td>Assignment computed by the group coordinator; no synchronisation barrier at all</td><td>Effectively no pause</td><td>GA in Kafka 4.0 — the destination</td></tr>
+        <tr><td>KIP-1071 streams protocol</td><td>The same broker-side assignment for Kafka Streams tasks</td><td>Effectively no pause</td><td>GA in Kafka 4.2; <code>group.protocol: streams</code></td></tr>
         <tr><td>Static membership</td><td><code>group.instance.id</code> per pod: a restart within the timeout does <b>not</b> trigger a rebalance</td><td>No rebalance on a rolling deploy</td><td>Combine with any of the above</td></tr>
       </tbody>
     </table>
@@ -18,16 +19,16 @@
     <div class="codewrap">
       <div class="codelabel">Settings that stop rebalance storms</div>
 <pre><code class="language-yaml">spring.kafka.consumer.properties:
-  partition.assignment.strategy:
-    org.apache.kafka.clients.consumer.CooperativeStickyAssignor
+  group.protocol: consumer              # KIP-848: the broker computes the assignment
   group.instance.id: ${POD_NAME}        # static membership; unique and STABLE
-  session.timeout.ms: 45000             # how long before a dead consumer is evicted
-  heartbeat.interval.ms: 3000           # ~1/3 of session timeout
   max.poll.interval.ms: 300000          # max time BETWEEN polls — see the warning
   max.poll.records: 100                 # fewer records = shorter processing per poll
 
-# On Kafka 4.x, prefer the new protocol instead of the assignor above:
-#   group.protocol: consumer</code></pre>
+# Session timeout and heartbeat are broker settings under this protocol
+# (group.consumer.session.timeout.ms, ...heartbeat.interval.ms); the client's
+# session.timeout.ms and heartbeat.interval.ms are not supported with it.
+# Still on the classic protocol? CooperativeStickyAssignor,
+# session.timeout.ms: 45000 and heartbeat.interval.ms: 3000.</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="note bad"><span class="lbl">The rebalance loop that looks like a broken consumer</span>Processing takes longer than <code>max.poll.interval.ms</code> → the broker assumes the consumer is dead → rebalance → the new owner reprocesses the same batch → also too slow → rebalance again. Lag climbs, nothing progresses, and the logs are full of rebalances rather than errors.

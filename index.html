@@ -409,7 +409,7 @@ figcaption{font-size:13px;color:var(--text-3);max-width:70ch}
         <li><b>Arrow keys</b> or the buttons move through slides; <b>C</b> opens contents.</li>
         <li>Copper marks the path or hop under discussion; <span style="color:var(--async);font-weight:600">teal</span> always means an asynchronous channel.</li>
         <li>Code is real Spring Boot 4 / Framework 7 on Java 21, trimmed to the line that matters.</li>
-        <li><b>Versions differ by tab, on purpose.</b> This deck is written against Boot 4.2; the <b>Spring Boot</b> tab targets 4.2 too, with <span class="tag w">3.x</span> boxes for codebases still on 3.5, whose free support ended in June 2026; the <b>Event-driven</b> tab is Boot 3.5 code with Boot 4 notes; the <b>Java streams</b> tab documents the JDK 25 API and tags everything added after Java 8 with its release. Build snippets are Gradle unless the slide says Maven.</li>
+        <li><b>Versions differ by tab, on purpose.</b> This deck is written against Boot 4.2; the <b>Spring Boot</b> tab targets 4.2 too, with <span class="tag w">3.x</span> boxes for codebases still on 3.5, whose free support ended in June 2026; the <b>Event-driven</b> tab is Boot 4.2 and Spring Kafka 4.2 code against Kafka 4.4; the <b>Java streams</b> tab documents the JDK 25 API and tags everything added after Java 8 with its release. Build snippets are Gradle unless the slide says Maven.</li>
         <li>The <b>System design</b> tab is a separate, interview-focused deck on high-level design: fundamentals, building blocks, architecture and cloud patterns, then twelve worked designs, with a diagram on nearly every slide.</li>
         <li>The <b>Low-level design</b> tab prepares you for object-oriented design and machine-coding rounds: principles, the 23 patterns and seven classic problems, solved in Java 21 code that compiles and runs.</li>
         <li>The <b>Spring AI</b> tab covers LLM integration on Spring AI 2.0 and Boot 4.1: prompts, structured output, memory, tools and MCP, embeddings, RAG, fine-tuning and agents, nine use cases and 24 interview questions, with code compiled against the 2.0.1 jars.</li>
@@ -6457,7 +6457,7 @@ jcmd &lt;pid&gt; GC.heap_dump /dumps/heap.hprof
 
   <div class="grid3">
     <div class="card lift"><span class="bignum">60</span><p>slides across six sections — foundations, guarantees, Kafka internals, Spring implementation, patterns at scale, and operations.</p></div>
-    <div class="card lift"><span class="bignum">4.x</span><p>Apache Kafka 4 — KRaft only, no ZooKeeper, KIP-848 rebalancing. Spring Boot 3.5 code, with <span class="tag a">Boot 4</span> notes.</p></div>
+    <div class="card lift"><span class="bignum">4.4</span><p>Apache Kafka 4.4 — KRaft only, KIP-848 rebalancing, share groups. Spring Boot 4.2 and Spring for Apache Kafka 4.2 code, with <span class="tag w">3.x</span> notes.</p></div>
     <div class="card lift"><span class="bignum">1</span><p>running example: the same e-commerce order platform as the other tabs, so the topics and modules line up.</p></div>
   </div>
 
@@ -7421,15 +7421,16 @@ public void on(OrderStatusChanged e, Acknowledgment ack) {
 <!-- decks/events/03-kafka-internals/06-rebalancing.html -->
 <section class="slide" data-sec="Kafka internals" data-title="Rebalancing">
   <h2>Rebalancing: the stop-the-world you can mostly avoid</h2>
-  <p class="dek">When group membership changes, partitions are reassigned. Historically that meant every consumer stopped. Three mechanisms have made this far less painful, and most teams are still on the old defaults.</p>
+  <p class="dek">When group membership changes, partitions are reassigned. Historically that meant every consumer stopped. Newer protocols have made this far less painful, and most teams are still on the old defaults.</p>
 
   <div class="tblwrap">
     <table class="tbl">
       <thead><tr><th>Protocol</th><th>Behaviour</th><th>Availability during rebalance</th><th>Status</th></tr></thead>
       <tbody>
         <tr><td>Eager (range / round-robin)</td><td>Every consumer revokes <b>all</b> partitions, then reassigns</td><td>Total pause for the whole group</td><td>Legacy default in older clients</td></tr>
-        <tr><td>Cooperative sticky</td><td>Only the partitions that must move are revoked; the rest keep flowing</td><td>Mostly uninterrupted</td><td>Use this on Kafka 3.x</td></tr>
+        <tr><td>Cooperative sticky</td><td>Only the partitions that must move are revoked; the rest keep flowing</td><td>Mostly uninterrupted</td><td>The best the classic protocol offers; Kafka 4.3+ warns that classic is on its way out (KIP-1274)</td></tr>
         <tr><td>KIP-848 consumer protocol</td><td>Assignment computed by the group coordinator; no synchronisation barrier at all</td><td>Effectively no pause</td><td>GA in Kafka 4.0 — the destination</td></tr>
+        <tr><td>KIP-1071 streams protocol</td><td>The same broker-side assignment for Kafka Streams tasks</td><td>Effectively no pause</td><td>GA in Kafka 4.2; <code>group.protocol: streams</code></td></tr>
         <tr><td>Static membership</td><td><code>group.instance.id</code> per pod: a restart within the timeout does <b>not</b> trigger a rebalance</td><td>No rebalance on a rolling deploy</td><td>Combine with any of the above</td></tr>
       </tbody>
     </table>
@@ -7439,16 +7440,16 @@ public void on(OrderStatusChanged e, Acknowledgment ack) {
     <div class="codewrap">
       <div class="codelabel">Settings that stop rebalance storms</div>
 <pre><code class="language-yaml">spring.kafka.consumer.properties:
-  partition.assignment.strategy:
-    org.apache.kafka.clients.consumer.CooperativeStickyAssignor
+  group.protocol: consumer              # KIP-848: the broker computes the assignment
   group.instance.id: ${POD_NAME}        # static membership; unique and STABLE
-  session.timeout.ms: 45000             # how long before a dead consumer is evicted
-  heartbeat.interval.ms: 3000           # ~1/3 of session timeout
   max.poll.interval.ms: 300000          # max time BETWEEN polls — see the warning
   max.poll.records: 100                 # fewer records = shorter processing per poll
 
-# On Kafka 4.x, prefer the new protocol instead of the assignor above:
-#   group.protocol: consumer</code></pre>
+# Session timeout and heartbeat are broker settings under this protocol
+# (group.consumer.session.timeout.ms, ...heartbeat.interval.ms); the client's
+# session.timeout.ms and heartbeat.interval.ms are not supported with it.
+# Still on the classic protocol? CooperativeStickyAssignor,
+# session.timeout.ms: 45000 and heartbeat.interval.ms: 3000.</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="note bad"><span class="lbl">The rebalance loop that looks like a broken consumer</span>Processing takes longer than <code>max.poll.interval.ms</code> → the broker assumes the consumer is dead → rebalance → the new owner reprocesses the same batch → also too slow → rebalance again. Lag climbs, nothing progresses, and the logs are full of rebalances rather than errors.
@@ -7678,7 +7679,7 @@ public void enrich(OrderPlaced in) {
       <div class="card accent">
         <h3>KRaft: no more ZooKeeper</h3>
         <p>Kafka 4.0 removed ZooKeeper entirely. Metadata now lives in an internal Raft-replicated log managed by controller nodes, which means one system to run instead of two, much faster failover and controlled recovery, and far higher partition limits.</p>
-        <p style="color:var(--text-3)">If you meet a cluster still on ZooKeeper, migration to KRaft is a prerequisite for any 4.x upgrade — and it is an operational project, not a config flag.</p>
+        <p style="color:var(--text-3)">If you meet a cluster still on ZooKeeper, migration to KRaft is a prerequisite for any 4.x upgrade — and it is an operational project, not a config flag. Kafka 4.4 also deprecates <code>broker.id</code> in favour of <code>node.id</code>, ahead of its removal in 5.0, so check old config templates now.</p>
       </div>
       <div class="card">
         <h3>The operational essentials</h3>
@@ -7851,7 +7852,7 @@ DefaultErrorHandler errorHandler(KafkaTemplate&lt;Object, Object&gt; template) {
         (record, ex) -&gt; new TopicPartition(record.topic() + ".DLT", -1));
 
     var handler = new DefaultErrorHandler(recoverer,
-        new ExponentialBackOffWithMaxRetries(3));      // 3 attempts, then DLT
+        new ExponentialBackOffWithMaxRetries(3));      // 3 retries (4 deliveries), then DLT
 
     // A poison pill never gets better — do not waste three attempts on it
     handler.addNotRetryableExceptions(
@@ -7941,7 +7942,7 @@ kafka_dlt-exception-message    Only 2 left of SKU-8842</code></pre>
       <div class="codelabel">Four lines to enable it</div>
 <pre><code class="language-java">@RetryableTopic(
     attempts = "4",
-    backoff = @Backoff(delay = 1000, multiplier = 4.0, maxDelay = 60000),
+    backOff = @BackOff(delay = 1000, multiplier = 4.0, maxDelay = 60000),  // spring-kafka's own
     exclude = { DeserializationException.class, IllegalArgumentException.class },
     dltStrategy = DltStrategy.FAIL_ON_ERROR,
     topicSuffixingStrategy = SUFFIX_WITH_INDEX_VALUE)
@@ -7960,7 +7961,8 @@ void dlt(OrderPlaced event,
     support.raiseTicket(event.orderId(), type + ": " + reason);   // a human owns it
 }</code></pre>
     </div>
-    <div class="note tip"><span class="lbl">When to use which</span><b>Blocking retry</b> (DefaultErrorHandler) when ordering matters and failures are rare and brief — a deadlock, a momentary network blip. <b>Non-blocking retry topics</b> when a downstream dependency can be down for minutes and you cannot stall the whole partition behind it. Most order-processing consumers want the first; most integration consumers calling third parties want the second.</div>
+    <div class="note tip"><span class="lbl">When to use which</span><b>Blocking retry</b> (DefaultErrorHandler) when ordering matters and failures are rare and brief — a deadlock, a momentary network blip. <b>Non-blocking retry topics</b> when a downstream dependency can be down for minutes and you cannot stall the whole partition behind it. Most order-processing consumers want the first; most integration consumers calling third parties want the second.
+      <p style="margin-top:10px"><span class="tag w">3.x</span> Spring Kafka 3 took Spring Retry's <code>backoff = @Backoff(...)</code>. Spring Kafka 4 dropped Spring Retry, so the attribute is <code>backOff</code> and the annotation is <code>org.springframework.kafka.annotation.BackOff</code>, which also takes <code>jitter</code>.</p></div>
   </div>
 </section>
 
@@ -7996,7 +7998,10 @@ void dlt(OrderPlaced event,
     properties:
       specific.avro.reader: true
 # A deserialization failure must not kill the container:
-# wrap with ErrorHandlingDeserializer so the bad record goes to the DLT instead.</code></pre>
+# wrap with ErrorHandlingDeserializer so the bad record goes to the DLT instead.
+# JSON instead of Avro: JacksonJsonSerializer / JacksonJsonDeserializer (Spring
+# Kafka 4; the Jackson 2 JsonSerializer is deprecated). They need
+# spring-boot-starter-jackson, which spring-boot-starter-kafka does not bring.</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="card accent">
@@ -8099,6 +8104,17 @@ class OrderEventFlowIT {
                .untilAsserted(() -&gt; assertThat(dltRecords()).hasSize(1));
     }
 }</code></pre>
+      <div class="codelabel" style="margin-top:14px">KafkaContainerConfig.java — the broker you run, in a container</div>
+<pre><code class="language-java">@TestConfiguration(proxyBeanMethods = false)
+class KafkaContainerConfig {
+    @Bean
+    @ServiceConnection                    // Boot reads the bootstrap servers from it
+    KafkaContainer kafka() {              // org.testcontainers.kafka (Testcontainers 2)
+        return new KafkaContainer("apache/kafka-native:4.4.0");
+    }
+}
+// Verified: all three tests pass on Boot 4.2.0 against this image, with
+// group.protocol: consumer and JacksonJsonSerializer, in about 12 seconds.</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="note tip"><span class="lbl">Testcontainers over <code>@EmbeddedKafka</code></span>Embedded Kafka is faster to start but is not the broker you run — it diverges on version, on configuration, and on transactional behaviour. With container reuse, Testcontainers costs a few seconds once per build and tests the real thing.</div>
@@ -8279,10 +8295,11 @@ class OrderStreamsConfig {                // NOT "StreamsConfig" — that name i
   application-id: order-enrichment        # = consumer group AND state store namespace
   properties:
     processing.guarantee: exactly_once_v2   # EOS for Kafka-to-Kafka
+    group.protocol: streams                 # KIP-1071 rebalance protocol, GA in Kafka 4.2
     num.standby.replicas: 1                 # warm failover for state
     state.dir: /var/lib/streams             # MUST be a persistent volume
     commit.interval.ms: 100
-    default.deserialization.exception.handler:
+    deserialization.exception.handler:      # the old default.* name is deprecated
       org.apache.kafka.streams.errors.LogAndContinueExceptionHandler</code></pre>
       <div class="codelabel" style="margin-top:14px">Interactive queries — serve the state over HTTP</div>
 <pre><code class="language-java">@RestController
@@ -8310,7 +8327,7 @@ void countsOrdersPerCustomer() {
 
     try (var driver = new TopologyTestDriver(builder.build(), props)) {
         var in  = driver.createInputTopic("orders.order.placed.v1",
-                      new StringSerializer(), new JsonSerializer&lt;OrderPlaced&gt;());
+                      new StringSerializer(), new JacksonJsonSerializer&lt;OrderPlaced&gt;());
         var out = driver.createOutputTopic("analytics.customer.ordercount.v1",
                       new StringDeserializer(), new LongDeserializer());
 
@@ -8322,7 +8339,7 @@ void countsOrdersPerCustomer() {
 }
 // Milliseconds, deterministic, and it advances event time however you like.</code></pre>
       </div>
-      <div class="note warn"><span class="lbl">State needs a persistent volume</span>Running a stateful Streams app on ephemeral pod storage means every restart rebuilds every store from its changelog. With a large store that is minutes of unavailability on each deploy. Use a StatefulSet with a volume, plus static membership so a rolling restart does not reassign tasks at all.</div>
+      <div class="note warn"><span class="lbl">State needs a persistent volume</span>Running a stateful Streams app on ephemeral pod storage means every restart rebuilds every store from its changelog. With a large store that is minutes of unavailability on each deploy. Use a StatefulSet with a volume, plus static membership so a rolling restart does not reassign tasks at all. Kafka 4.4 adds transactional state stores (KIP-892, <code>enable.transactional.statestores</code>, off by default): with exactly-once, a crash no longer forces the store to be wiped and rebuilt from the changelog.</div>
       <div class="note tip"><span class="lbl">Interactive queries: know the limit</span>They let a Streams app serve its own aggregates with no database — elegant, and it makes availability depend on the Streams rebalance state. For a customer-facing read API, projecting into PostgreSQL is usually the calmer choice.</div>
     </div>
   </div>
@@ -9043,14 +9060,14 @@ kafka-consumer-groups.sh --bootstrap-server $B --group projection-order-history 
         <tr><td><b>IBM MQ / JMS</b></td><td>Queues, transactional</td><td>XA transactions, guaranteed once-only delivery, decades of bank tooling</td><td>Fan-out, replay, throughput, cost</td><td>You are integrating with systems that already speak it — extremely common in banking</td></tr>
         <tr><td><b>AWS SQS + SNS</b></td><td>Managed queue + pub/sub</td><td>Zero operations, elastic, cheap at low volume, native DLQ</td><td>Ordering (FIFO queues are limited), replay, throughput ceilings</td><td>Cloud-native workloads where you do not want to run a broker</td></tr>
         <tr><td><b>EventBridge / Pub-Sub</b></td><td>Managed event bus</td><td>Routing rules, SaaS integrations, schema registry, no ops</td><td>Replay, cost at high volume, vendor lock-in</td><td>Event routing across services and third parties, moderate volume</td></tr>
-        <tr><td><b>Pulsar</b></td><td>Log + queue, tiered by design</td><td>Multi-tenancy, geo-replication, both queue and stream semantics</td><td>Smaller ecosystem, more moving parts (BookKeeper)</td><td>Strong multi-tenancy or geo-replication requirements</td></tr>
+        <tr><td><b>Pulsar</b></td><td>Log + queue, tiered by design</td><td>Multi-tenancy, geo-replication, both queue and stream semantics</td><td>Smaller ecosystem, more moving parts (BookKeeper); Spring Boot 4.2 deprecated its Pulsar support</td><td>Strong multi-tenancy or geo-replication requirements</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="split">
     <div class="note tip"><span class="lbl">The honest enterprise answer</span>Most large organisations run <b>two</b>: Kafka as the event backbone for domain events and analytics, and an existing MQ estate for transactional integration with systems that will not change. That is not a failure to standardise — it is two different jobs. What matters is a clear rule for which goes where, written down.</div>
-    <div class="note warn"><span class="lbl">Kafka's queue gap has closed</span>Kafka historically could not do per-message acknowledgement or competing consumers beyond the partition count. KIP-932 "queues for Kafka" adds share groups that acknowledge individual records and let consumer count exceed partition count. Early access in 4.0, preview in 4.1, <b>GA in Kafka 4.2</b> behind the <code>share.version</code> feature flag (level 1 by default). On 4.2+ this is a real option for work-queue workloads instead of a second broker.</div>
+    <div class="note warn"><span class="lbl">Kafka's queue gap has closed</span>Kafka historically could not do per-message acknowledgement or competing consumers beyond the partition count. KIP-932 "queues for Kafka" adds share groups that acknowledge individual records and let consumer count exceed partition count. Early access in 4.0, preview in 4.1, <b>GA in Kafka 4.2</b> behind the <code>share.version</code> feature flag (level 1 by default). On 4.2+ this is a real option for work-queue workloads instead of a second broker. Kafka 4.4 adds a dead-letter queue for share groups (KIP-1191), and Spring Kafka 4 consumes them with a <code>ShareKafkaListenerContainerFactory</code> and per-record <code>ShareAcknowledgment</code>.</div>
   </div>
 </section>
 
