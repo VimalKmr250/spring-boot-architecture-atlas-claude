@@ -44,19 +44,19 @@ class GlobalExceptionHandler {
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">what the client receives</div>
+        <div class="codelabel">what the client receives · Boot 4.2</div>
 <pre><code class="language-json">{
   "type": "https://errors.retailco.com/insufficient-stock",
   "title": "Conflict",
   "status": 409,
   "detail": "Only 2 left of SKU-8842",
-  "instance": "/api/orders",
   "sku": "SKU-8842",
   "available": 2,
   "traceId": "4bf92f3577b34da6"
 }</code></pre>
       </div>
       <div class="note tip"><span class="lbl">Status codes that mean something</span><b>400</b> malformed · <b>401</b> not authenticated · <b>403</b> authenticated, not allowed · <b>404</b> absent or invisible to you · <b>409</b> conflicts with current state · <b>422</b> well-formed but violates a rule · <b>429</b> slow down · <b>503 + Retry-After</b> dependency down. Never a 200 with <code>{"error": ...}</code>.</div>
+      <div class="note"><span class="lbl"><span class="tag a">Boot 4.2</span> no automatic <code>instance</code></span>Framework 7.0 filled <code>instance</code> with the request path; 7.1 leaves it empty. If clients read it, set it in the helper: <code>p.setInstance(URI.create(request.getRequestURI()))</code>.</div>
       <div class="note warn"><span class="lbl">Leakage</span>Stack traces, SQL fragments and internal hostnames in error bodies are a security finding, not a debugging aid. <code>traceId</code> is the bridge: the customer quotes it, you find the log.</div>
     </div>
   </div>

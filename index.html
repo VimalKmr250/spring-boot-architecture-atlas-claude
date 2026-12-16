@@ -389,7 +389,7 @@ figcaption{font-size:13px;color:var(--text-3);max-width:70ch}
 
   <div class="grid3">
     <div class="card lift"><span class="bignum">68</span><p>slides across nine sections, each with the code and the trade-off, not just the name of the pattern.</p></div>
-    <div class="card lift"><span class="bignum">4.1</span><p>Spring Boot 4.1 (June 2026) on Spring Framework 7 — Java 17 baseline, Java 25 recommended.</p></div>
+    <div class="card lift"><span class="bignum">4.2</span><p>Spring Boot 4.2 (November 2026) on Spring Framework 7.1 — Java 17 baseline, runs up to Java 27, Java 25 recommended.</p></div>
     <div class="card lift"><span class="bignum">1</span><p>running example: an order platform for a mid-size retailer. Same domain on every slide.</p></div>
   </div>
 
@@ -409,7 +409,7 @@ figcaption{font-size:13px;color:var(--text-3);max-width:70ch}
         <li><b>Arrow keys</b> or the buttons move through slides; <b>C</b> opens contents.</li>
         <li>Copper marks the path or hop under discussion; <span style="color:var(--async);font-weight:600">teal</span> always means an asynchronous channel.</li>
         <li>Code is real Spring Boot 4 / Framework 7 on Java 21, trimmed to the line that matters.</li>
-        <li><b>Versions differ by tab, on purpose.</b> This deck is written against Boot 4.1; the <b>Spring Boot</b> tab targets 3.4/3.5 because that is what most enterprise codebases run today, with <span class="tag a">Boot 4</span> boxes marking the delta; the <b>Event-driven</b> tab is Boot 3.5 code with Boot 4 notes; the <b>Java streams</b> tab documents the JDK 25 API and tags everything added after Java 8 with its release. Build snippets are Gradle unless the slide says Maven.</li>
+        <li><b>Versions differ by tab, on purpose.</b> This deck is written against Boot 4.2; the <b>Spring Boot</b> tab targets 3.4/3.5 because that is what most enterprise codebases run today, with <span class="tag a">Boot 4</span> boxes marking the delta; the <b>Event-driven</b> tab is Boot 3.5 code with Boot 4 notes; the <b>Java streams</b> tab documents the JDK 25 API and tags everything added after Java 8 with its release. Build snippets are Gradle unless the slide says Maven.</li>
         <li>The <b>System design</b> tab is a separate, interview-focused deck on high-level design: fundamentals, building blocks, architecture and cloud patterns, then twelve worked designs, with a diagram on nearly every slide.</li>
         <li>The <b>Low-level design</b> tab prepares you for object-oriented design and machine-coding rounds: principles, the 23 patterns and seven classic problems, solved in Java 21 code that compiles and runs.</li>
         <li>The <b>Spring AI</b> tab covers LLM integration on Spring AI 2.0 and Boot 4.1: prompts, structured output, memory, tools and MCP, embeddings, RAG, fine-tuning and agents, nine use cases and 24 interview questions, with code compiled against the 2.0.1 jars.</li>
@@ -497,7 +497,7 @@ figcaption{font-size:13px;color:var(--text-3);max-width:70ch}
         <tr><td>3</td><td>Inter-module contract</td><td>Published API for queries, domain events for reactions</td><td class="num">weeks</td></tr>
         <tr><td>4</td><td>Data ownership</td><td>Schema per module in one PostgreSQL cluster, no cross-schema joins</td><td class="num">weeks</td></tr>
         <tr><td>5</td><td>Internal layering</td><td>Ports and adapters inside each module</td><td class="num">days</td></tr>
-        <tr><td>6</td><td>Frameworks &amp; libraries</td><td>Spring Boot 4.1, JPA + JdbcClient, Kafka, Angular SPA + BFF</td><td class="num">days</td></tr>
+        <tr><td>6</td><td>Frameworks &amp; libraries</td><td>Spring Boot 4.2, JPA + JdbcClient, Kafka, Angular SPA + BFF</td><td class="num">days</td></tr>
       </tbody>
     </table>
   </div>
@@ -1001,7 +1001,7 @@ class OrderPlacedListener {
 
   <div class="grid3">
     <div class="card"><h4><code>@ApplicationModuleListener</code></h4><p>Is just <code>@Async</code> + <code>@Transactional(REQUIRES_NEW)</code> + <code>@TransactionalEventListener(AFTER_COMMIT)</code> in one annotation — the three you would otherwise forget one of.</p></div>
-    <div class="card"><h4>Incomplete-publication job</h4><p><code>spring.modulith.republish-outstanding-events-on-restart=true</code> replays anything stuck. Alert on the age of the oldest incomplete row — it is your best early-warning metric. Completed rows accumulate under the default <code>completion-mode: UPDATE</code>, so set <code>DELETE</code> or <code>ARCHIVE</code>, or schedule a purge.</p></div>
+    <div class="card"><h4>Incomplete-publication job</h4><p><code>spring.modulith.events.republish-outstanding-events-on-restart=true</code> replays anything stuck. Alert on the age of the oldest incomplete row — it is your best early-warning metric. Completed rows accumulate under the default <code>spring.modulith.events.completion-mode: update</code>, so set <code>delete</code> or <code>archive</code>, or schedule a purge.</p></div>
     <div class="card"><h4>Externalising later</h4><p>Add <code>@Externalized("order.placed::#{#this.orderId}")</code> and the same event goes to Kafka with the key you name. Nothing in the producing code changes.</p></div>
   </div>
 
@@ -1553,19 +1553,19 @@ class GlobalExceptionHandler {
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">what the client receives</div>
+        <div class="codelabel">what the client receives · Boot 4.2</div>
 <pre><code class="language-json">{
   "type": "https://errors.retailco.com/insufficient-stock",
   "title": "Conflict",
   "status": 409,
   "detail": "Only 2 left of SKU-8842",
-  "instance": "/api/orders",
   "sku": "SKU-8842",
   "available": 2,
   "traceId": "4bf92f3577b34da6"
 }</code></pre>
       </div>
       <div class="note tip"><span class="lbl">Status codes that mean something</span><b>400</b> malformed · <b>401</b> not authenticated · <b>403</b> authenticated, not allowed · <b>404</b> absent or invisible to you · <b>409</b> conflicts with current state · <b>422</b> well-formed but violates a rule · <b>429</b> slow down · <b>503 + Retry-After</b> dependency down. Never a 200 with <code>{"error": ...}</code>.</div>
+      <div class="note"><span class="lbl"><span class="tag a">Boot 4.2</span> no automatic <code>instance</code></span>Framework 7.0 filled <code>instance</code> with the request path; 7.1 leaves it empty. If clients read it, set it in the helper: <code>p.setInstance(URI.create(request.getRequestURI()))</code>.</div>
       <div class="note warn"><span class="lbl">Leakage</span>Stack traces, SQL fragments and internal hostnames in error bodies are a security finding, not a debugging aid. <code>traceId</code> is the bridge: the customer quotes it, you find the log.</div>
     </div>
   </div>
@@ -1717,35 +1717,37 @@ class OrderController {
 <!-- decks/deck/04-middleware/03-gateway-configuration.html -->
 <section class="slide" data-sec="Middleware" data-title="Gateway configuration">
   <h2>What a gateway config actually contains</h2>
-  <p class="dek">Spring Cloud Gateway, doing the five things a gateway should do and nothing else. Note that resilience settings live here <em>and</em> in the application — defence in depth, different budgets.</p>
+  <p class="dek">Spring Cloud Gateway (the WebFlux server, Gateway 5.1 in Spring Cloud 2026.0, the release train for Boot 4.2), doing the five things a gateway should do and nothing else. Note that resilience settings live here <em>and</em> in the application — defence in depth, different budgets.</p>
 
   <div class="codewrap">
     <div class="codelabel">gateway/application.yaml</div>
 <pre><code class="language-yaml">spring:
   cloud:
     gateway:
-      default-filters:
-        - RemoveRequestHeader=Cookie          # cookies terminate at the BFF, never reach services
-        - AddRequestHeader=X-Request-Source, gateway
-      routes:
-        - id: orders
-          uri: lb://order-platform
-          predicates:
-            - Path=/api/orders/**
-          filters:
-            - name: CircuitBreaker
-              args: { name: ordersCb, fallbackUri: forward:/fallback/orders }
-            - name: RequestRateLimiter
-              args:
-                redis-rate-limiter.replenishRate: 50      # per user, steady state
-                redis-rate-limiter.burstCapacity: 100
-                key-resolver: "#{@principalKeyResolver}"
-            - name: Retry
-              args:
-                retries: 2
-                methods: GET                              # NEVER retry POST here
-                series: SERVER_ERROR
-                backoff: { firstBackoff: 50ms, maxBackoff: 500ms, factor: 2 }
+      server:
+        webflux:                                  # the prefix since Spring Cloud 2025.0
+          default-filters:
+            - RemoveRequestHeader=Cookie          # cookies terminate at the BFF, never reach services
+            - AddRequestHeader=X-Request-Source, gateway
+          routes:
+            - id: orders
+              uri: lb://order-platform
+              predicates:
+                - Path=/api/orders/**
+              filters:
+                - name: CircuitBreaker
+                  args: { name: ordersCb, fallbackUri: forward:/fallback/orders }
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 50      # per user, steady state
+                    redis-rate-limiter.burstCapacity: 100
+                    key-resolver: "#{@principalKeyResolver}"
+                - name: Retry
+                  args:
+                    retries: 2
+                    methods: GET                              # NEVER retry POST here
+                    series: SERVER_ERROR
+                    backoff: { firstBackoff: 50ms, maxBackoff: 500ms, factor: 2 }
 
   security.oauth2.resourceserver.jwt.issuer-uri: https://id.retailco.com/realms/shop
 
@@ -1759,6 +1761,8 @@ management:
     <div class="card"><h4>Rate limit by identity</h4><p>Limiting by IP punishes every user behind one corporate NAT. Key on the authenticated subject, fall back to IP only for anonymous traffic.</p></div>
     <div class="card"><h4>Timeout budget, top down</h4><p>Client 10 s &gt; gateway 8 s &gt; service 5 s &gt; downstream call 2 s. Each hop's timeout must be shorter than its caller's, or retries pile up behind a caller that already gave up.</p></div>
   </div>
+
+  <div class="note warn"><span class="lbl">Upgrading an old gateway</span>Spring Cloud 2025.0 moved every WebFlux gateway key from <code>spring.cloud.gateway.*</code> to <code>spring.cloud.gateway.server.webflux.*</code>, and the MVC server to <code>spring.cloud.gateway.server.webmvc.*</code>. Gateway 5.1 has no metadata or migration support for the old prefix. A route file still on it starts without an error and serves no routes, so check the actuator <code>gateway</code> endpoint after the upgrade.</div>
 </section>
 
 <!-- decks/deck/04-middleware/04-calling-other-systems.html -->
@@ -1811,7 +1815,7 @@ class PaymentClientConfig {
           <dt>HTTP interface</dt><dd>default — declarative, testable, observable</dd>
           <dt>RestClient</dt><dd>imperative and fluent; what the interface runs on</dd>
           <dt>WebClient</dt><dd>when you genuinely need reactive streaming</dd>
-          <dt>RestTemplate</dt><dd>maintenance only; do not start new code on it</dd>
+          <dt>RestTemplate</dt><dd>deprecated in Framework 7.1 / Boot 4.2, removal planned for Framework 8; migrate to <code>RestClient</code></dd>
         </dl>
       </div>
       <div class="note warn"><span class="lbl">Non-negotiable</span>A connect timeout and a read timeout on <b>every</b> outbound client. The single most common cause of a thread-pool-exhaustion outage is one dependency that stopped answering but never closed the socket.</div>
@@ -2896,7 +2900,8 @@ public record PaymentProperties(
   endpoint.health.probes.enabled: true      # /readiness and /liveness, separately
   metrics.tags.application: ${spring.application.name}
   tracing.sampling.probability: 0.1
-  otlp.tracing.endpoint: http://collector:4318/v1/traces
+  opentelemetry.tracing.export.otlp.endpoint: http://collector:4318/v1/traces
+  observations.conventions: open-telemetry  # Boot 4.2: OTel semantic names, opt-in
 
 spring:
   kafka:
