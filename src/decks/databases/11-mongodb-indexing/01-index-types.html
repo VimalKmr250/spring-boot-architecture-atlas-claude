@@ -4,7 +4,7 @@
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">index-types.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">index-types.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// 1  multikey: an index on a field inside an array has one entry per element
 db.orders.createIndex({ 'items.productId': 1 });
 const mk = db.orders.find({ 'items.productId': 110 }).explain('executionStats');
@@ -31,12 +31,12 @@ db.big_orders.dropIndex('failed_by_customer');
 db.customers.dropIndex('email_ci');</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · index-types.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · index-types.js</div>
 <pre><code class="language-plaintext">items.productId = 110: 4 orders | FETCH &gt; IXSCAN items.productId_1 | multikey: true
 with status FAILED:    FETCH &gt; IXSCAN failed_by_customer
 without the condition: COLLSCAN
 E11000 duplicate key error collection: shop.customers index: email_ci collation: { locale: "en", caseLevel: false, caseFirst: "off", strength: 2, numericOrdering: false, alternate: "non-ignorable", maxVariable: "punct", normalization: false, backwards: false, version: "57.1" } dup key: { email: "CollationKey(0x294d37290a7a31572941473f31082d45410114)" }
-{ indexSizesKB: { _id_: 14440, failed_by_customer: 32 } }</code></pre>
+{ indexSizesKB: { _id_: 13348, failed_by_customer: 32 } }</code></pre>
     </div>
   </div>
 
@@ -57,7 +57,7 @@ E11000 duplicate key error collection: shop.customers index: email_ci collation:
 
   <div class="grid3">
     <div class="note bad"><span class="lbl">A partial index needs its condition</span>The query for customer 4242 without <code>status: 'FAILED'</code> could not use <code>failed_by_customer</code>, because the index does not contain the customer's other orders, and fell back to a collection scan. The query's filter must imply the index's filter expression.</div>
-    <div class="note warn"><span class="lbl">Size and write cost</span>The partial index took 32 KB against 14,440 KB for the <code>_id</code> index on the same 500,000 orders. Every index adds work to every insert, and a multikey index adds one entry per array element. <code>$indexStats</code> on the next slide finds the ones nobody uses.</div>
+    <div class="note warn"><span class="lbl">Size and write cost</span>The partial index took 32 KB against 13,348 KB for the <code>_id</code> index on the same 500,000 orders. Every index adds work to every insert, and a multikey index adds one entry per array element. <code>$indexStats</code> on the next slide finds the ones nobody uses.</div>
     <div class="note tip"><span class="lbl">Say it in the interview</span>"Compound indexes in ESR order for the main queries; a unique index, with a collation if case should not matter, for anything that must be unique; partial indexes for hot subsets; TTL for expiry. Indexing an array field makes the index multikey, one entry per element."</div>
   </div>
 </section>

@@ -64099,7 +64099,7 @@ IntStream.range(0, nums.size()).filter(i -&gt; nums.get(i) &gt; 7).findFirst(); 
   <div class="grid3">
     <div class="card lift"><span class="bignum">113</span><p>slides in eighteen sections. It is written for developers, not DBAs: installation, backups, users and storage internals appear only where they change a developer's decision.</p></div>
     <div class="card lift"><span class="bignum">30</span><p>interview questions, each with a 30-second answer and a follow-up, and 13 coding drills: 8 in SQL, run on both engines, and 5 in MongoDB, each with the follow-up questions that usually come next.</p></div>
-    <div class="card lift"><span class="bignum">3</span><p>engines, run in Docker: Oracle AI Database 26ai Free 23.26.3, SQL Server 2025 Developer 17.0 and MongoDB 8.3.11. The Java code uses Spring Boot 4.1 on JDK 25.</p></div>
+    <div class="card lift"><span class="bignum">3</span><p>engines, run in Docker: Oracle AI Database 26ai Free 23.26.3, SQL Server 2025 Developer 17.0 and MongoDB 9.0.9. The Java code uses Spring Boot 4.2 on JDK 25.</p></div>
   </div>
 
   <div class="split">
@@ -64245,7 +64245,7 @@ IntStream.range(0, nums.size()).filter(i -&gt; nums.get(i) &gt; 7).findFirst(); 
       <li><a data-deck="db" data-slide="Modelling orders, customers and the catalogue" href="#databases/60">The shop as documents</a>: one read per page</li>
       <li><a data-deck="db" data-slide="Schema design patterns" href="#databases/61">Patterns</a>: write work for cheaper reads</li>
       <li><a data-deck="db" data-slide="Modelling anti-patterns and the 16 MB limit" href="#databases/62">16 MB</a>: error 10334 at 15.1 MB</li>
-      <li><a data-deck="db" data-slide="Time-series collections and TTL indexes" href="#databases/63">Time series</a>: 0.8 MB against 20.1 MB</li>
+      <li><a data-deck="db" data-slide="Time-series collections and TTL indexes" href="#databases/63">Time series</a>: 0.4 MB against 18.5 MB</li>
     </ul></div>
     <div class="card"><h4>MongoDB indexing and consistency</h4><ul class="tight">
       <li><a data-deck="db" data-slide="MongoDB index types" href="#databases/64">Index types</a>: a partial index of 32 KB</li>
@@ -64357,12 +64357,12 @@ ORDER  BY i.line_no;</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">one-order.js · MongoDB 8.3, mongosh</div>
+        <div class="codelabel">one-order.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// order 1001 is one document: the lines are inside it
 printjson(db.orders.findOne({ _id: 1001 }));</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · one-order.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · one-order.js</div>
 <pre><code class="language-plaintext">{
   _id: 1001,
   customer: {
@@ -64532,8 +64532,8 @@ CREATE INDEX orders_customer_ix ON orders (customer_id);</code></pre>
       <dl class="kv" style="margin-top:10px">
         <dt>Oracle</dt><dd>Oracle AI Database 26ai Free, release 23.26.3, in the <code>container-registry.oracle.com/database/free</code> image; scripts run in SQL*Plus as user <code>shop</code></dd>
         <dt>SQL Server</dt><dd>SQL Server 2025 CU9 (17.0.5005.3), Developer edition, in <code>mcr.microsoft.com/mssql/server:2025-latest</code>; scripts run in <code>sqlcmd</code>, database <code>shop</code></dd>
-        <dt>MongoDB</dt><dd>MongoDB 8.3.11 in <code>mongo:8</code>, as a one-node replica set so transactions and change streams work; scripts run in mongosh 2.12</dd>
-        <dt>Java</dt><dd>JDK 25; Spring Boot 4.1.1 with its managed driver versions</dd>
+        <dt>MongoDB</dt><dd>MongoDB 9.0.9 in <code>mongo:9.0</code>, as a one-node replica set so transactions and change streams work; scripts run in mongosh 2.14.3. Every MongoDB script was first run on 8.3.11 and re-run on 9.0.9 in December 2026 with the same results, apart from storage sizes</dd>
+        <dt>Java</dt><dd>JDK 25. The MongoDB programs run on Spring Boot 4.2.0 (Spring Data MongoDB 5.2.0, driver 5.13.0); the JDBC programs ran on Boot 4.1.1's drivers and compile unchanged on 4.2.0</dd>
       </dl>
     </div>
   </div>
@@ -64646,7 +64646,7 @@ datetime_type           datetime2_type
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">types.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">types.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// the same sums, as BSON double and as Decimal128
 show(db.aggregate([
   { $documents: [{ a: 0.1, b: 0.2, c: Decimal128('0.1'), d: Decimal128('0.2') }] },
@@ -64659,7 +64659,7 @@ show(db.prices.aggregate([{ $project: { _id: 0, t1: { $type: '$asDouble' }, t2: 
 db.prices.drop();</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · types.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · types.js</div>
 <pre><code class="language-plaintext">{ double: 0.30000000000000004, decimal: Decimal128('0.3') }
 { t1: 'double', t2: 'decimal', t3: 'int' }</code></pre>
     </div>
@@ -64796,7 +64796,7 @@ Violation of UNIQUE KEY constraint 'customers_email_uk'. Cannot insert duplicate
 The statement has been terminated.</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">strings.js · MongoDB 8.3, mongosh</div>
+        <div class="codelabel">strings.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// string comparison is binary unless the query asks for a collation
 print('binary:', db.customers.countDocuments({ name: 'asha rao' }));
 print('strength 2, case-insensitive:',
@@ -64810,7 +64810,7 @@ show(db.str.find({ note: null }));
 db.str.drop();</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · strings.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · strings.js</div>
 <pre><code class="language-plaintext">binary: 0
 strength 2, case-insensitive: 1
 { _id: 1, note: '' }
@@ -64821,7 +64821,7 @@ strength 2, case-insensitive: 1
 
   <div class="tblwrap">
     <table class="tbl">
-      <thead><tr><th>Behaviour</th><th>Oracle 26ai</th><th>SQL Server 2025, default collation</th><th>MongoDB 8.3</th></tr></thead>
+      <thead><tr><th>Behaviour</th><th>Oracle 26ai</th><th>SQL Server 2025, default collation</th><th>MongoDB 9.0</th></tr></thead>
       <tbody>
         <tr><td><code>''</code></td><td>Is NULL; <code>LENGTH('')</code> is NULL</td><td>An empty string; <code>LEN('')</code> is 0</td><td>An empty string, distinct from a missing field</td></tr>
         <tr><td>Case</td><td>Sensitive</td><td>Insensitive (<code>CI</code>)</td><td>Sensitive, unless the query or index has a collation</td></tr>
@@ -64963,7 +64963,7 @@ rows_with_null_code
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">nulls.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">nulls.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// null in a filter matches a field that is null and a field that is missing
 db.n.drop();
 db.n.insertMany([{ _id: 1, referredBy: 7 }, { _id: 2, referredBy: null }, { _id: 3 }]);
@@ -64978,7 +64978,7 @@ show(db.n.find({ referredBy: { $ne: 7 } }));
 db.n.drop();</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · nulls.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · nulls.js</div>
 <pre><code class="language-plaintext">{ _id: 2, referredBy: null }
 { _id: 3 }
 --
@@ -65146,14 +65146,14 @@ guid_random      2082              66.7              99.4
 (2 rows affected)</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">ids.js · MongoDB 8.3, mongosh</div>
+        <div class="codelabel">ids.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// an ObjectId starts with the second it was created, so _id order is roughly insert order
 const id = ObjectId('69e1a2c0f0a1b2c3d4e5f601');
 print(id.getTimestamp().toISOString());
 print(id.toHexString().slice(0, 8), '= seconds since 1970, in hex:', parseInt(id.toHexString().slice(0, 8), 16));</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · ids.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · ids.js</div>
 <pre><code class="language-plaintext">2026-04-17T03:02:24.000Z
 69e1a2c0 = seconds since 1970, in hex: 1776394944</code></pre>
       </div>
@@ -65275,7 +65275,7 @@ The statement has been terminated.</code></pre>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">constraints.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">constraints.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// a unique index is MongoDB's unique constraint
 try { db.customers.insertOne({ _id: 11, name: 'Asha R.', email: 'asha@example.com' }); }
 catch (e) { print(e.message); }
@@ -65295,7 +65295,7 @@ catch (e) { print(e.message); printjson(e.errInfo.details.schemaRulesNotSatisfie
 db.runCommand({ collMod: 'payments', validator: {}, validationLevel: 'off' });</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · constraints.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · constraints.js</div>
 <pre><code class="language-plaintext">E11000 duplicate key error collection: shop.customers index: email_1 dup key: { email: "asha@example.com" }
 Document failed validation
 [
@@ -65430,7 +65430,7 @@ SHOP          1
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">dialect.js · MongoDB 8.3, mongosh</div>
+        <div class="codelabel">dialect.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// the same question in MongoDB: a find with a projection, a sort and a limit
 show(db.products.find(
   { active: true },
@@ -65438,7 +65438,7 @@ show(db.products.find(
 ).sort({ price: 1 }).limit(3));</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · dialect.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · dialect.js</div>
 <pre><code class="language-plaintext">{ _id: 110, price: Decimal128('24.00'), label: 'COF-BNS / House Beans 1kg' }
 { _id: 103, price: Decimal128('29.90'), label: 'ACC-MSE / Quiet Mouse' }
 { _id: 111, price: Decimal128('45.00'), label: 'BK-DATA / Data Systems Handbook' }</code></pre>
@@ -66137,7 +66137,7 @@ SILVER (all)        4 2829.80
   <div class="grid2">
     <div class="note good"><span class="lbl">SQL Server 2025 agrees</span><code>grouping.mss.sql</code> is the same file with two changes: <code>STRING_AGG</code> instead of <code>LISTAGG</code>, and <code>100.0 * AVG(… THEN 1.0 …)</code>. Without the decimals, SQL Server would average the 0s and 1s as integers and report 0% failed. It prints the same rows.</div>
     <div class="codewrap">
-      <div class="codelabel">grouping.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">grouping.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// conditional aggregation in a pipeline: $group with $cond
 show(db.payments.aggregate([
   { $group: { _id: '$method',
@@ -66149,7 +66149,7 @@ show(db.payments.aggregate([
   </div>
 
   <div class="codewrap">
-    <div class="codelabel">Output on MongoDB 8.3 · grouping.js</div>
+    <div class="codelabel">Output on MongoDB 9.0 · grouping.js</div>
 <pre><code class="language-plaintext">{ _id: 'CARD', attempts: 14, failed: 5 }
 { _id: 'UPI', attempts: 4, failed: 0 }
 { _id: 'WALLET', attempts: 3, failed: 0 }</code></pre>
@@ -66320,7 +66320,7 @@ Msg 530, Level 16, State 1, Server mssql, Line 16
 The statement terminated. The maximum recursion 100 has been exhausted before statement completion.</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">ctes.js · MongoDB 8.3, mongosh</div>
+        <div class="codelabel">ctes.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// $graphLookup: every ancestor of the Coffee category, nearest first
 show(db.categories.aggregate([
   { $match: { _id: 8 } },
@@ -66331,7 +66331,7 @@ show(db.categories.aggregate([
 ]));</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · ctes.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · ctes.js</div>
 <pre><code class="language-plaintext">{ _id: 8, name: 'Coffee', ancestors: [ { name: 'Kitchen', hops: Long('0') }, { name: 'Home', hops: Long('1') } ] }</code></pre>
       </div>
     </div>
@@ -66606,7 +66606,7 @@ placed_at           in_kolkata
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">dates.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">dates.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// revenue per month: $dateTrunc buckets each order by calendar month
 show(db.orders.aggregate([
   { $match: { status: { $in: ['PAID', 'SHIPPED'] } } },
@@ -66621,7 +66621,7 @@ show(db.orders.aggregate([
 ]));</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · dates.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · dates.js</div>
 <pre><code class="language-plaintext">{ _id: ISODate('2026-01-01T00:00:00.000Z'), orders: 4, revenue: Decimal128('2353.40') }
 { _id: ISODate('2026-02-01T00:00:00.000Z'), orders: 5, revenue: Decimal128('3573.30') }
 { _id: ISODate('2026-03-01T00:00:00.000Z'), orders: 4, revenue: Decimal128('2264.00') }
@@ -67367,7 +67367,7 @@ Support     Kai Tanaka    72000
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">ranking.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">ranking.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// $setWindowFields: the same three numberings in MongoDB 5.0+
 show(db.employees.aggregate([
   { $match: { dept: 'Payments' } },
@@ -67378,7 +67378,7 @@ show(db.employees.aggregate([
 ]));</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · ranking.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · ranking.js</div>
 <pre><code class="language-plaintext">{ name: 'Wen Li', salary: 185000, rowNum: 1, rnk: 1, denseRnk: 1 }
 { name: 'Lena Fischer', salary: 175000, rowNum: 2, rnk: 2, denseRnk: 2 }
 { name: 'Uma Nair', salary: 140000, rowNum: 3, rnk: 3, denseRnk: 3 }
@@ -67877,7 +67877,7 @@ PL/SQL procedure successfully completed.
 Rollback complete.</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">returning.js · MongoDB 8.3, mongosh</div>
+        <div class="codelabel">returning.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// the driver creates the ObjectId, so the id is known before the server answers
 const res = db.events.insertOne({ type: 'ORDER_PLACED', orderId: 1019 });
 print(res.insertedId instanceof ObjectId, res.acknowledged);
@@ -67888,7 +67888,7 @@ show(db.counters.findOneAndUpdate({ _id: 'invoice' }, { $inc: { seq: 1 } }, { up
 db.counters.drop(); db.events.drop();</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · returning.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · returning.js</div>
 <pre><code class="language-plaintext">true true
 { _id: 'invoice', seq: 1 }
 { _id: 'invoice', seq: 2 }</code></pre>
@@ -71129,7 +71129,7 @@ public class WorkQueue {
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">bson.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">bson.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// 1  every value has a BSON type; the shell shows the non-JSON ones with constructors
 const order = db.orders.findOne({ _id: 1001 });
 show(db.orders.aggregate([{ $match: { _id: 1001 } }, { $project: {
@@ -71148,7 +71148,7 @@ print('dot notation:', db.orders.countDocuments({ 'customer.id': 1 }));</code></
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · bson.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · bson.js</div>
 <pre><code class="language-plaintext">{ _id: 'int', customer: 'object', placedAt: 'date', items: 'array', total: 'decimal' }
 document size in bytes: 342
 true 24 hex digits
@@ -71185,7 +71185,7 @@ dot notation: 4</code></pre>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">finding.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">finding.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// 1  filters, a projection, a sort and a limit: the five largest paid or shipped orders since February
 show(db.orders.find(
   { status: { $in: ['PAID', 'SHIPPED'] }, placedAt: { $gte: ISODate('2026-02-01') } },
@@ -71208,7 +71208,7 @@ db.api_keys.drop();</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · finding.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · finding.js</div>
 <pre><code class="language-plaintext">{ _id: 1007, customer: { name: 'Chen Wei' }, total: Decimal128('2598.00') }
 { _id: 1013, customer: { name: 'Elif Demir' }, total: Decimal128('1988.00') }
 { _id: 1011, customer: { name: 'Asha Rao' }, total: Decimal128('748.50') }
@@ -71249,7 +71249,7 @@ with $eq: 0 matches</code></pre>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">updates.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">updates.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">db.carts.drop();
 // 1  upsert with $setOnInsert: fields set only when the document is created
 show(db.carts.updateOne(
@@ -71279,7 +71279,7 @@ db.carts.drop();</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · updates.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · updates.js</div>
 <pre><code class="language-plaintext">{ acknowledged: true, insertedId: 'cart-asha', matchedCount: 0, modifiedCount: 0, upsertedCount: 1 }
 { acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
 { _id: 'cart-asha', createdAt: ISODate('2026-04-01T10:00:00.000Z'), customerId: 1, itemCount: 2, items: [ { sku: 'COF-BNS', qty: 1 }, { sku: 'KIT-KTL', qty: 1 } ] }
@@ -71318,7 +71318,7 @@ db.carts.drop();</code></pre>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">arrays.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">arrays.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// 1  "an order with a line over $100 bought two or more at a time"
 //    Without $elemMatch, each condition may be met by a different line.
 show(db.orders.find({ 'items.unitPrice': { $gt: 100 }, 'items.qty': { $gte: 2 } }, { 'items.qty': 1, 'items.unitPrice': 1 }));
@@ -71351,7 +71351,7 @@ db.customers.updateOne({ _id: 1 }, { $unset: { recentSearches: '' } });</code></
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · arrays.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · arrays.js</div>
 <pre><code class="language-plaintext">{ _id: 1003, items: [ { qty: 1, unitPrice: Decimal128('139.00') }, { qty: 2, unitPrice: Decimal128('24.00') } ] }
 { _id: 1007, items: [ { qty: 2, unitPrice: Decimal128('1299.00') } ] }
 --
@@ -71394,7 +71394,7 @@ db.customers.updateOne({ _id: 1 }, { $unset: { recentSearches: '' } });</code></
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">pipeline.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">pipeline.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// revenue per customer from paid and shipped orders, top 5: the SQL beside each stage
 show(db.orders.aggregate([
   { $match: { status: { $in: ['PAID', 'SHIPPED'] } } },            // WHERE status IN ('PAID', 'SHIPPED')
@@ -71410,7 +71410,7 @@ show(db.orders.aggregate([
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · pipeline.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · pipeline.js</div>
 <pre><code class="language-plaintext">{ name: 'Chen Wei', orders: 2, revenue: Decimal128('2785.00'), customerId: 3 }
 { name: 'Asha Rao', orders: 3, revenue: Decimal128('2215.90'), customerId: 1 }
 { name: 'Elif Demir', orders: 2, revenue: Decimal128('2071.00'), customerId: 5 }
@@ -71470,7 +71470,7 @@ OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY;</code></pre>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">lookup-facet.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">lookup-facet.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// 1  $lookup joins another collection; $unwind turns the array into one document per element
 show(db.orders.aggregate([
   { $match: { _id: { $in: [1003, 1005] } } },
@@ -71500,7 +71500,7 @@ db.product_sales.drop();</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · lookup-facet.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · lookup-facet.js</div>
 <pre><code class="language-plaintext">{ _id: 1003, status: 'SHIPPED', attempt: 'pay-1003-1', result: 'FAILED' }
 { _id: 1003, status: 'SHIPPED', attempt: 'pay-1003-2', result: 'CAPTURED' }
 { _id: 1005, status: 'CANCELLED', attempt: 'pay-1005-1', result: 'FAILED' }
@@ -71539,7 +71539,7 @@ db.product_sales.drop();</code></pre>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">types.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">types.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">db.events.drop();
 // 1  dates stored as strings compare as text, not as time
 db.events.insertMany([
@@ -71570,7 +71570,7 @@ db.events.drop();</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · types.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · types.js</div>
 <pre><code class="language-plaintext">strings after "2026-06": 2
 dates after 2026-06-01: 1
 { _id: 2, kind: 'string' }
@@ -71641,7 +71641,7 @@ Document failed validation</code></pre>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">embed-reference.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">embed-reference.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// the same orders stored two ways: lines embedded in the order, or lines in their own collection
 db.order_lines.drop();
 db.orders.find().forEach(o =&gt; o.items.forEach((it, i) =&gt;
@@ -71666,7 +71666,7 @@ db.order_lines.drop();</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · embed-reference.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · embed-reference.js</div>
 <pre><code class="language-plaintext">embedded:   1 query, 1 document examined
 referenced: 2 queries, 1 + 2 documents examined
 { acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
@@ -71701,7 +71701,7 @@ referenced: the order total is a second write, to a second document: atomic only
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">shop-model.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">shop-model.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// a product page needs the product, its category path and its latest reviews: one document
 db.reviews.drop();
 db.product_pages.drop();
@@ -71735,7 +71735,7 @@ db.product_pages.drop();</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · shop-model.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · shop-model.js</div>
 <pre><code class="language-plaintext">{ name: 'Burr Grinder', categoryPath: [ 'Home', 'Kitchen', 'Coffee' ], rating: { count: 4, sum: 16 }, latestReviews: [ { stars: 5, text: 'Great value', at: ISODate('2026-03-18T00:00:00.000Z') }, { stars: 2, text: 'Burrs wore out', at: ISODate('2026-03-05T00:00:00.000Z') } ] }
 { acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
 { rating: { count: 5, sum: 19 }, latestReviews: [ { text: 'Fine for filter' }, { text: 'Great value' } ] }</code></pre>
@@ -71768,7 +71768,7 @@ db.product_pages.drop();</code></pre>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">patterns.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">patterns.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// 1  attribute pattern: varying product specs as key-value pairs, one index serves every key
 db.specs.drop();
 db.specs.insertMany([
@@ -71802,7 +71802,7 @@ db.people.find().sort({ _id: 1 }).forEach(p =&gt;
 db.specs.drop(); db.cpu_buckets.drop(); db.people.drop();</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · patterns.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · patterns.js · the upserted bucket's field order can vary by run</div>
 <pre><code class="language-plaintext">{ _id: 101, name: 'Aero 14 Laptop' }
 { _id: 102, name: 'Forge 16 Laptop' }
 plan: PROJECTION_SIMPLE &gt; FETCH &gt; IXSCAN specs.k_1_specs.v_1
@@ -71842,7 +71842,7 @@ Ben Clark -&gt; [ '+44 7700 900002' ]</code></pre>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">limits.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">limits.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// 1  the 16 MB document limit, hit by an array that only ever grows
 db.activity.drop();
 db.activity.insertOne({ _id: 'customer-1', events: [] });
@@ -71865,7 +71865,7 @@ db.activity_events.drop();</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · limits.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · limits.js</div>
 <pre><code class="language-plaintext">after 15000 events: error 10334 - Resulting document after update is larger than 16777216
 document size now: 15.1 MB
 latest 3 for customer 1: 3</code></pre>
@@ -71895,11 +71895,11 @@ latest 3 for customer 1: 3</code></pre>
 <!-- decks/databases/10-mongodb-modelling/05-time-series-and-ttl.html -->
 <section class="slide" data-sec="MongoDB modelling" data-title="Time-series collections and TTL indexes">
   <h2>For monitoring data, a time-series collection applies the bucket pattern for you, and a TTL index deletes old data on its own</h2>
-  <p class="dek">A <b>time-series collection</b> (MongoDB 5.0 and later) accepts one document per measurement but stores them internally in compressed buckets, grouped by the <code>metaField</code>, here the host, and by time. Queries look like queries on ordinary documents. A <b>TTL index</b> on a date field tells a background task, which runs every 60 seconds, to delete documents older than <code>expireAfterSeconds</code>. That suits sessions, one-time tokens and raw metrics. Time-series collections take the same option, <code>expireAfterSeconds</code>, at creation.</p>
+  <p class="dek">A <b>time-series collection</b> (MongoDB 5.0 and later) accepts one document per measurement but stores them internally in compressed buckets, grouped by the <code>metaField</code>, here the host, and by time. Queries look like queries on ordinary documents. A <b>TTL index</b> on a date field tells a background task, which runs every 60 seconds, to delete documents older than <code>expireAfterSeconds</code>. That suits sessions, one-time tokens and raw metrics. Time-series collections take the same option, <code>expireAfterSeconds</code>, at creation. Since MongoDB 9.0 a time-series collection is one namespace: the separate <code>system.buckets</code> collection of earlier versions is gone, and <code>renameCollection</code> works on it.</p>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">timeseries.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">timeseries.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// 1  the same 1,008,000 CPU samples: big_metrics is a time-series collection; copy them into plain documents
 db.metrics_plain.drop();
 db.big_metrics.aggregate([{ $project: { _id: 0, host: 1, ts: 1, cpu: 1 } }, { $out: 'metrics_plain' }]);
@@ -71934,9 +71934,9 @@ db.sessions.drop();</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · timeseries.js · the plain copy's sizes vary slightly by run</div>
-<pre><code class="language-plaintext">time-series: 0.8 MB data + 0.4 MB indexes
-plain:       20.1 MB data + 38.9 MB indexes
+        <div class="codelabel">Output on MongoDB 9.0 · timeseries.js · storage sizes vary by run</div>
+<pre><code class="language-plaintext">time-series: 0.4 MB data + 0.2 MB indexes
+plain:       18.5 MB data + 37.9 MB indexes
 { _id: ISODate('2026-03-05T00:00:00.000Z'), avgCpu: 50.3, samples: 60 }
 { _id: ISODate('2026-03-05T01:00:00.000Z'), avgCpu: 50.3, samples: 60 }
 { _id: ISODate('2026-03-05T02:00:00.000Z'), avgCpu: 50.3, samples: 60 }
@@ -71958,7 +71958,7 @@ right after insert: 2
   </div>
 
   <div class="grid3">
-    <div class="note good"><span class="lbl">Twenty-five times smaller</span>The 1,008,000 samples took 0.8 MB of data as a time-series collection, against 20.1 MB as plain documents, and 0.4 MB of indexes against 38.9 MB. Synthetic samples this regular compress unusually well; with real metrics expect a smaller saving, but still several times.</div>
+    <div class="note good"><span class="lbl">Over forty times smaller</span>The 1,008,000 samples took 0.4 MB of data as a time-series collection, against 18.5 MB as plain documents, and 0.2 MB of indexes against 37.9 MB. Synthetic samples this regular compress unusually well; with real metrics expect a smaller saving, but still several times.</div>
     <div class="note warn"><span class="lbl">TTL is approximate</span>The stale session vanished within the 65 seconds, not at the 30-second mark: the TTL monitor runs once a minute and may fall behind on a busy server. Never rely on TTL for security expiry: also check the timestamp in the query that uses the document.</div>
     <div class="note tip"><span class="lbl">Say it in the interview</span>"For metrics I use a time-series collection with the source as the meta field and a retention period, and I keep rollups in a separate collection via <code>$merge</code>. A TTL index handles expiry for sessions and tokens." The SQL side of the same store is in <a data-deck="db" data-slide="Case study: a metrics and monitoring store" href="#databases/83">the monitoring case study</a>.</div>
   </div>
@@ -71970,7 +71970,7 @@ right after insert: 2
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">index-types.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">index-types.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// 1  multikey: an index on a field inside an array has one entry per element
 db.orders.createIndex({ 'items.productId': 1 });
 const mk = db.orders.find({ 'items.productId': 110 }).explain('executionStats');
@@ -71997,12 +71997,12 @@ db.big_orders.dropIndex('failed_by_customer');
 db.customers.dropIndex('email_ci');</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · index-types.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · index-types.js</div>
 <pre><code class="language-plaintext">items.productId = 110: 4 orders | FETCH &gt; IXSCAN items.productId_1 | multikey: true
 with status FAILED:    FETCH &gt; IXSCAN failed_by_customer
 without the condition: COLLSCAN
 E11000 duplicate key error collection: shop.customers index: email_ci collation: { locale: "en", caseLevel: false, caseFirst: "off", strength: 2, numericOrdering: false, alternate: "non-ignorable", maxVariable: "punct", normalization: false, backwards: false, version: "57.1" } dup key: { email: "CollationKey(0x294d37290a7a31572941473f31082d45410114)" }
-{ indexSizesKB: { _id_: 14440, failed_by_customer: 32 } }</code></pre>
+{ indexSizesKB: { _id_: 13348, failed_by_customer: 32 } }</code></pre>
     </div>
   </div>
 
@@ -72023,7 +72023,7 @@ E11000 duplicate key error collection: shop.customers index: email_ci collation:
 
   <div class="grid3">
     <div class="note bad"><span class="lbl">A partial index needs its condition</span>The query for customer 4242 without <code>status: 'FAILED'</code> could not use <code>failed_by_customer</code>, because the index does not contain the customer's other orders, and fell back to a collection scan. The query's filter must imply the index's filter expression.</div>
-    <div class="note warn"><span class="lbl">Size and write cost</span>The partial index took 32 KB against 14,440 KB for the <code>_id</code> index on the same 500,000 orders. Every index adds work to every insert, and a multikey index adds one entry per array element. <code>$indexStats</code> on the next slide finds the ones nobody uses.</div>
+    <div class="note warn"><span class="lbl">Size and write cost</span>The partial index took 32 KB against 13,348 KB for the <code>_id</code> index on the same 500,000 orders. Every index adds work to every insert, and a multikey index adds one entry per array element. <code>$indexStats</code> on the next slide finds the ones nobody uses.</div>
     <div class="note tip"><span class="lbl">Say it in the interview</span>"Compound indexes in ESR order for the main queries; a unique index, with a collation if case should not matter, for anything that must be unique; partial indexes for hot subsets; TTL for expiry. Indexing an array field makes the index multikey, one entry per element."</div>
   </div>
 </section>
@@ -72034,7 +72034,7 @@ E11000 duplicate key error collection: shop.customers index: email_ci collation:
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">explain.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">explain.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// the numbers that matter in explain('executionStats')
 const report = (label, ex) =&gt; print(label.padEnd(18), stages(ex).padEnd(42),
   'returned', String(ex.executionStats.nReturned).padStart(3),
@@ -72062,7 +72062,7 @@ db.big_orders.dropIndex({ customerId: 1 });</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · explain.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · explain.js</div>
 <pre><code class="language-plaintext">no index           COLLSCAN                                   returned  25 | keys      0 | docs 500000
 { customerId: 1 }  FETCH &gt; IXSCAN customerId_1                returned  25 | keys     25 | docs     25
 { docsExamined: 500000, nreturned: 520, planSummary: 'COLLSCAN' }
@@ -72117,7 +72117,7 @@ db.big_orders.dropIndex({ customerId: 1 });</code></pre>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">esr.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">esr.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// newest 20 SHIPPED orders over 400: an Equality, a Sort and a Range in one query
 const query = () =&gt; db.big_orders.find({ status: 'SHIPPED', total: { $gt: Decimal128('400') } })
                                  .sort({ placedAt: -1 }).limit(20);
@@ -72135,7 +72135,7 @@ for (const [label, keys] of indexes) {
 }</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · esr.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · esr.js</div>
 <pre><code class="language-plaintext">E, S, R                    LIMIT &gt; FETCH &gt; IXSCAN esr_test                          keys     20 | docs     20
 E, R, S                    FETCH &gt; SORT &gt; IXSCAN esr_test                           keys  62470 | docs     20
 R, E, S                    FETCH &gt; SORT &gt; IXSCAN esr_test                           keys  66722 | docs     20</code></pre>
@@ -72155,7 +72155,7 @@ R, E, S                    FETCH &gt; SORT &gt; IXSCAN esr_test                 
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">covered.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">covered.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">db.big_orders.createIndex({ customerId: 1, placedAt: -1, total: 1 });
 const report = (label, ex) =&gt; print(label.padEnd(24), stages(ex).padEnd(54),
   'keys', String(ex.executionStats.totalKeysExamined).padStart(6), '| docs', String(ex.executionStats.totalDocsExamined).padStart(6));
@@ -72170,7 +72170,7 @@ report('skip(400000).limit(20)', db.big_orders.find().sort({ _id: 1 }).skip(4000
 report('_id &gt; 400000, limit(20)', db.big_orders.find({ _id: { $gt: 400000 } }).sort({ _id: 1 }).limit(20).explain('executionStats'));</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · covered.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · covered.js</div>
 <pre><code class="language-plaintext">projection with _id      PROJECTION_SIMPLE &gt; FETCH &gt; IXSCAN customerId_1_placedAt_-1_total_1 keys     25 | docs     25
 covered                  PROJECTION_COVERED &gt; IXSCAN customerId_1_placedAt_-1_total_1 keys     25 | docs      0
 skip(400000).limit(20)   LIMIT &gt; FETCH &gt; SKIP &gt; IXSCAN _id_                     keys 400020 | docs     20
@@ -72203,7 +72203,7 @@ _id &gt; 400000, limit(20)  LIMIT &gt; FETCH &gt; IXSCAN _id_                   
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">StockReservations.java · MongoDB Java driver 5.8.1</div>
+      <div class="codelabel">StockReservations.java · MongoDB Java driver 5.13.0</div>
 <pre><code class="language-java">import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
@@ -72263,7 +72263,7 @@ public class StockReservations {
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on JDK 25 · StockReservations.java against MongoDB 8.3 · the first line varies by run</div>
+        <div class="codelabel">Output on JDK 25 · StockReservations.java against MongoDB 9.0 · the first line varies by run</div>
 <pre><code class="language-plaintext">read, check, then $set   granted 400, stored reserved =  52, onHand = 100
 one conditional $inc     granted 100, stored reserved = 100, onHand = 100</code></pre>
       </div>
@@ -72294,7 +72294,7 @@ one conditional $inc     granted 100, stored reserved = 100, onHand = 100</code>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">transactions.js · MongoDB 8.3, mongosh, one-node replica set</div>
+      <div class="codelabel">transactions.js · MongoDB 9.0, mongosh, one-node replica set</div>
 <pre><code class="language-javascript">db.accounts.updateOne({ _id: 1 }, { $set: { balance: Decimal128('500.00') } });
 db.accounts.updateOne({ _id: 2 }, { $set: { balance: Decimal128('300.00') } });
 
@@ -72332,7 +72332,7 @@ print('withTransaction committed after', attempts, 'attempt(s); balances',
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · transactions.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · transactions.js</div>
 <pre><code class="language-plaintext">inside the transaction, others still see: 500.00
 after commit: 400.00 400.00
 WriteConflict | labels: ["TransientTransactionError"]
@@ -72363,7 +72363,7 @@ withTransaction committed after 1 attempt(s); balances 350.00 / 390.00</code></p
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">wc-up.js · MongoDB 8.3, three-member replica set rs1</div>
+      <div class="codelabel">wc-up.js · MongoDB 9.0, three-member replica set rs1</div>
 <pre><code class="language-javascript">// all three members up: each write concern is acknowledged
 db.payments_log.drop();
 for (const w of [1, 'majority', 3]) {
@@ -72373,7 +72373,7 @@ for (const w of [1, 'majority', 3]) {
 print('members:', rs.status().members.map(m =&gt; m.name.split(':')[0] + ' ' + m.stateStr).join(', '));</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · wc-up.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · wc-up.js</div>
 <pre><code class="language-plaintext">w: 1        acknowledged: true
 w: majority acknowledged: true
 w: 3        acknowledged: true
@@ -72398,7 +72398,7 @@ for (const w of ['majority', 3]) {
 print('refund events on the primary:', db.payments_log.countDocuments({ event: 'refunded' }));</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · wc-down.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · wc-down.js</div>
 <pre><code class="language-plaintext">members: rs1a PRIMARY, rs1b SECONDARY, rs1c (not reachable/healthy)
 w: majority acknowledged
 w: 3        MongoWriteConcernError: waiting for replication timed out
@@ -72457,7 +72457,7 @@ refund events on the primary: 2</code></pre>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">sharding.js · MongoDB 8.3, two shards behind mongos</div>
+      <div class="codelabel">sharding.js · MongoDB 9.0, two shards behind mongos</div>
 <pre><code class="language-javascript">// 100,000 orders loaded twice: once sharded on a hashed customerId, once on placedAt
 db.by_customer.drop(); db.by_time.drop();
 const orders = Array.from({ length: 100000 }, (_, i) =&gt; {
@@ -72495,7 +72495,7 @@ for (const key of [{ customerId: 1 }, { status: 1 }, { placedAt: 1 }]) {
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · sharding.js · the hashed split varies slightly</div>
+        <div class="codelabel">Output on MongoDB 9.0 · sharding.js · the hashed split varies slightly</div>
 <pre><code class="language-plaintext">by_customer  sh1 49295, sh2 50705
 by_time      sh1 100000
 by customerId: SINGLE_SHARD (1 shard)
@@ -72530,7 +72530,7 @@ by status:     SHARD_MERGE (2 shards)
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">change-streams.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">change-streams.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// open a change stream on orders, for status changes only, then make some changes
 const stream = db.orders.watch(
   [{ $match: { operationType: 'update', 'updateDescription.updatedFields.status': { $exists: true } } }],
@@ -72560,7 +72560,7 @@ db.orders.updateOne({ _id: 1018 }, { $set: { status: 'PENDING' } });</code></pre
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · change-streams.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · change-streams.js</div>
 <pre><code class="language-plaintext">update 1015 -&gt; PAID | customer Chen Wei
 update 1018 -&gt; CANCELLED | customer Asha Rao
 after resume: SHIPPED</code></pre>
@@ -72973,7 +72973,7 @@ public class ProceduresAndErrors {
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">ShopMongoApp.java · Spring Boot 4.1.1, Spring Data MongoDB 5.1.1</div>
+      <div class="codelabel">ShopMongoApp.java · Spring Boot 4.2.0, Spring Data MongoDB 5.2.0</div>
 <pre><code class="language-java">package shop;
 
 import java.math.BigDecimal;
@@ -73070,7 +73070,7 @@ public class ShopMongoApp {
 }</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on JDK 25 · ShopMongoApp.java against MongoDB 8.3</div>
+      <div class="codelabel">Output on JDK 25 · ShopMongoApp.java against MongoDB 9.0</div>
 <pre><code class="language-plaintext">DEBUG MongoTemplate - find using query: { "customer.id" : 1, "status" : "PAID"} fields: Document{{}} sort: { "placedAt" : -1} for class: class shop.ShopMongoApp$Order in collection: orders
   paid by customer 1: 1011 748.50
   paid by customer 1: 1001 1328.90
@@ -73119,7 +73119,7 @@ DEBUG MongoTemplate - findOne using query: { "id" : "asha"} fields: Document{{}}
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">TemplateApp.java · Spring Boot 4.1.1, Spring Data MongoDB 5.1.1</div>
+      <div class="codelabel">TemplateApp.java · Spring Boot 4.2.0, Spring Data MongoDB 5.2.0</div>
 <pre><code class="language-java">package shop;
 
 import static org.springframework.data.mongodb.core.aggregation.Aggregation.*;
@@ -73210,7 +73210,7 @@ public class TemplateApp {
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on JDK 25 · TemplateApp.java against MongoDB 8.3</div>
+        <div class="codelabel">Output on JDK 25 · TemplateApp.java against MongoDB 9.0</div>
 <pre><code class="language-plaintext">1 reserved one grinder: Document{{_id=109, onHand=4, reserved=2}}
 2 top customer: CustomerRevenue[id=3, name=Chen Wei, orders=2, revenue=2785.00]
 2 top customer: CustomerRevenue[id=1, name=Asha Rao, orders=3, revenue=2215.90]
@@ -73475,7 +73475,7 @@ SQL Server parse and compile time:
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">evolve.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">evolve.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// 1  no ALTER: new documents simply carry the field; old ones lack it until migrated
 db.big_orders.updateOne({ _id: 500001 }, { $setOnInsert: { customerId: 1, status: 'PENDING', channel: 'app', schemaVersion: 2,
   placedAt: ISODate('2026-04-01T10:00:00Z'), total: Decimal128('10.00') } }, { upsert: true });
@@ -73498,7 +73498,7 @@ db.big_orders.deleteOne({ _id: 500001 });
 db.big_orders.updateMany({}, { $unset: { channel: '', schemaVersion: '' } });</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · evolve.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · evolve.js</div>
 <pre><code class="language-plaintext">without channel: 500000
 { _id: 'app', n: 1 }
 { _id: 'web', n: 500000 }
@@ -74901,7 +74901,7 @@ Home         187.00   83.00  187.00
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">top-n.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">top-n.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// 1  the two highest-paid people in each department: $topN inside $group (MongoDB 5.2+)
 show(db.employees.aggregate([
   { $group: { _id: '$dept',
@@ -74930,7 +74930,7 @@ show(db.orders.aggregate([
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · top-n.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · top-n.js</div>
 <pre><code class="language-plaintext">{ _id: 'Engineering', top2: [ { name: 'Omar Haddad', salary: 180000 }, { name: 'Tom Becker', salary: 155000 } ] }
 { _id: 'Executive', top2: [ { name: 'Maya Iyer', salary: 250000 } ] }
 { _id: 'Payments', top2: [ { name: 'Wen Li', salary: 185000 }, { name: 'Lena Fischer', salary: 175000 } ] }
@@ -74976,7 +74976,7 @@ show(db.orders.aggregate([
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">customers-orders.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">customers-orders.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// 1  each customer with order count and spend: $lookup from customers into orders
 show(db.customers.aggregate([
   { $match: { _id: { $in: [1, 3, 8] } } },
@@ -74997,7 +74997,7 @@ show(db.customers.find({ _id: { $nin: ordered } }, { name: 1 }));</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · customers-orders.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · customers-orders.js</div>
 <pre><code class="language-plaintext">{ name: 'Asha Rao', orders: 4, spent: Decimal128('2274.90') }
 { name: 'Chen Wei', orders: 3, spent: Decimal128('3263.90') }
 { name: 'Hugo Lima', orders: 0, spent: 0 }
@@ -75024,7 +75024,7 @@ show(db.customers.find({ _id: { $nin: ordered } }, { name: 1 }));</code></pre>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">revenue-per-product.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">revenue-per-product.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// units and revenue per product from paid and shipped orders, with the current product name
 show(db.orders.aggregate([
   { $match: { status: { $in: ['PAID', 'SHIPPED'] } } },
@@ -75041,7 +75041,7 @@ show(db.orders.aggregate([
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · revenue-per-product.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · revenue-per-product.js</div>
 <pre><code class="language-plaintext">{ units: 3, revenue: Decimal128('3897.00'), productId: 101, name: 'Aero 14 Laptop' }
 { units: 1, revenue: Decimal128('1899.00'), productId: 102, name: 'Forge 16 Laptop' }
 { units: 2, revenue: Decimal128('1398.00'), productId: 106, name: 'Nova A1 Phone' }
@@ -75077,7 +75077,7 @@ show(db.orders.aggregate([
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">rollups.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">rollups.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// 1  5-minute averages and peaks per host from the minute samples
 show(db.metric_samples.aggregate([
   { $match: { 'meta.host': { $in: ['web-2', 'db-1'] }, ts: { $lt: ISODate('2026-03-01T10:20:00Z') } } },
@@ -75098,7 +75098,7 @@ show(db.metric_samples.aggregate([
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · rollups.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · rollups.js</div>
 <pre><code class="language-plaintext">{ peak: 54, samples: 5, host: 'db-1', at: '10:00', avg: 48 }
 { peak: 95, samples: 5, host: 'db-1', at: '10:05', avg: 66 }
 { peak: 94, samples: 5, host: 'db-1', at: '10:10', avg: 83.6 }
@@ -75146,7 +75146,7 @@ show(db.metric_samples.aggregate([
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">duplicates.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">duplicates.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">db.signups.drop();
 db.signups.insertMany([
   { _id: 1, email: 'asha@example.com', at: ISODate('2026-01-05') }, { _id: 2, email: 'ben@example.com', at: ISODate('2026-01-06') },
@@ -75174,13 +75174,13 @@ db.signups.drop();</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · duplicates.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · duplicates.js</div>
 <pre><code class="language-plaintext">{ _id: 'asha@example.com', ids: [ 1, 3, 5 ], copies: 3 }
 { _id: 'ben@example.com', ids: [ 2, 6 ], copies: 2 }
 { acknowledged: true, deletedCount: 3 }
 E11000 duplicate key error collection: shop.signups index: email_1</code></pre>
       </div>
-      <div class="note warn"><span class="lbl">The index only helps queries with the same collation</span>A query uses a collated index only when it asks for the same collation, for example <code>find({ email: 'ASHA@example.com' }).collation({ locale: 'en', strength: 2 })</code>. Checked on 8.3: without it, that query ran a <code>COLLSCAN</code> and found nothing; with it, an index scan found Asha. Setting the collation as the collection's default avoids repeating it on every query.</div>
+      <div class="note warn"><span class="lbl">The index only helps queries with the same collation</span>A query uses a collated index only when it asks for the same collation, for example <code>find({ email: 'ASHA@example.com' }).collation({ locale: 'en', strength: 2 })</code>. Checked on 9.0: without it, that query ran a <code>COLLSCAN</code> and found nothing; with it, an index scan found Asha. Setting the collation as the collection's default avoids repeating it on every query.</div>
     </div>
   </div>
 
@@ -75227,11 +75227,11 @@ E11000 duplicate key error collection: shop.signups index: email_1</code></pre>
 <!-- decks/databases/18-wrap-up/01-syntax-side-by-side.html -->
 <section class="slide" data-sec="Wrap-up" data-title="Oracle, SQL Server and MongoDB syntax side by side">
   <h2>The same task in three dialects: one table to revise before an interview on an unfamiliar engine</h2>
-  <p class="dek">Most interview SQL is standard and runs on both engines unchanged, as the drills show. The differences cluster in a few places: limiting rows, dates, string functions, generated keys, locking and plans. Every form below was run on Oracle 26ai, SQL Server 2025 or MongoDB 8.3 while this tab was written. A <span class="tag a">23ai</span> or <span class="tag a">2022</span> tag marks the release that introduced it, so code for older versions needs the older form.</p>
+  <p class="dek">Most interview SQL is standard and runs on both engines unchanged, as the drills show. The differences cluster in a few places: limiting rows, dates, string functions, generated keys, locking and plans. Every form below was run on Oracle 26ai, SQL Server 2025 or MongoDB 9.0 while this tab was written. A <span class="tag a">23ai</span> or <span class="tag a">2022</span> tag marks the release that introduced it, so code for older versions needs the older form.</p>
 
   <div class="tblwrap">
     <table class="tbl">
-      <thead><tr><th>Task</th><th>Oracle 26ai</th><th>SQL Server 2025</th><th>MongoDB 8.3</th></tr></thead>
+      <thead><tr><th>Task</th><th>Oracle 26ai</th><th>SQL Server 2025</th><th>MongoDB 9.0</th></tr></thead>
       <tbody>
         <tr><td>First 10 rows</td><td><code>FETCH FIRST 10 ROWS ONLY</code></td><td><code>TOP (10)</code>, or <code>OFFSET 0 ROWS FETCH NEXT 10 ROWS ONLY</code></td><td><code>.limit(10)</code></td></tr>
         <tr><td>Skip 20, take 10</td><td><code>OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY</code></td><td>The same, after an <code>ORDER BY</code></td><td><code>.skip(20).limit(10)</code></td></tr>
@@ -75348,7 +75348,7 @@ E11000 duplicate key error collection: shop.signups index: email_1</code></pre>
       </ul>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
-      <div class="note"><span class="lbl">The engines used here</span>Oracle AI Database 26ai Free (<code>container-registry.oracle.com/database/free</code>), SQL Server 2025 Developer (<code>mcr.microsoft.com/mssql/server:2025-latest</code>, which requires accepting the licence with <code>ACCEPT_EULA=Y</code>) and MongoDB (<code>mongo:8</code>, started as a one-node replica set so transactions and change streams work). With the example data loaded, the three together used about 4 GB of memory here.</div>
+      <div class="note"><span class="lbl">The engines used here</span>Oracle AI Database 26ai Free (<code>container-registry.oracle.com/database/free</code>), SQL Server 2025 Developer (<code>mcr.microsoft.com/mssql/server:2025-latest</code>, which requires accepting the licence with <code>ACCEPT_EULA=Y</code>) and MongoDB (<code>mongo:9.0</code>, started as a one-node replica set so transactions and change streams work). With the example data loaded, the three together used about 4 GB of memory here.</div>
       <div class="note tip"><span class="lbl">Elsewhere in the atlas</span>The <a data-deck="sb" data-slide="Isolation levels" href="#springboot/35">Spring Boot tab</a> covers JPA, transactions and isolation from the framework side, and the <a data-deck="hld" data-slide="Choosing a data store" href="#hld/43">system design tab</a> covers replication, partitioning and choosing a store at system scale.</div>
     </div>
   </div>

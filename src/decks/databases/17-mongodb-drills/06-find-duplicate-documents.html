@@ -4,7 +4,7 @@
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">duplicates.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">duplicates.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">db.signups.drop();
 db.signups.insertMany([
   { _id: 1, email: 'asha@example.com', at: ISODate('2026-01-05') }, { _id: 2, email: 'ben@example.com', at: ISODate('2026-01-06') },
@@ -32,13 +32,13 @@ db.signups.drop();</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · duplicates.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · duplicates.js</div>
 <pre><code class="language-plaintext">{ _id: 'asha@example.com', ids: [ 1, 3, 5 ], copies: 3 }
 { _id: 'ben@example.com', ids: [ 2, 6 ], copies: 2 }
 { acknowledged: true, deletedCount: 3 }
 E11000 duplicate key error collection: shop.signups index: email_1</code></pre>
       </div>
-      <div class="note warn"><span class="lbl">The index only helps queries with the same collation</span>A query uses a collated index only when it asks for the same collation, for example <code>find({ email: 'ASHA@example.com' }).collation({ locale: 'en', strength: 2 })</code>. Checked on 8.3: without it, that query ran a <code>COLLSCAN</code> and found nothing; with it, an index scan found Asha. Setting the collation as the collection's default avoids repeating it on every query.</div>
+      <div class="note warn"><span class="lbl">The index only helps queries with the same collation</span>A query uses a collated index only when it asks for the same collation, for example <code>find({ email: 'ASHA@example.com' }).collation({ locale: 'en', strength: 2 })</code>. Checked on 9.0: without it, that query ran a <code>COLLSCAN</code> and found nothing; with it, an index scan found Asha. Setting the collation as the collection's default avoids repeating it on every query.</div>
     </div>
   </div>
 
