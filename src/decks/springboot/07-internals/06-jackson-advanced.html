@@ -29,18 +29,20 @@ OrderView get(@PathVariable UUID id) { ... }         // riskScore omitted</code>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="note bad"><span class="lbl">Never enable default typing</span><code>activateDefaultTyping()</code> / <code>@JsonTypeInfo(use = Id.CLASS)</code> lets the payload name any class on your classpath, which is a well-known remote-code-execution path. Always use <code>Id.NAME</code> with an explicit <code>@JsonSubTypes</code> allowlist. This one shows up in security reviews.</div>
       <div class="codewrap">
-        <div class="codelabel">Customise globally — without replacing the ObjectMapper</div>
+        <div class="codelabel">Customise globally — without replacing the JsonMapper (Jackson 3)</div>
 <pre><code class="language-java">@Bean
-Jackson2ObjectMapperBuilderCustomizer jackson() {
+JsonMapperBuilderCustomizer jackson() {
     return b -&gt; b
-        .serializationInclusion(NON_NULL)
-        .featuresToDisable(WRITE_DATES_AS_TIMESTAMPS)
-        .serializerByType(Money.class, new MoneySerializer());
+        .changeDefaultPropertyInclusion(i -&gt; i.withValueInclusion(NON_NULL))
+        .addModule(new SimpleModule().addSerializer(Money.class, new MoneySerializer()));
 }
-// Declaring your own @Bean ObjectMapper instead means you silently lose
-// every module Boot had registered — java.time support most painfully.</code></pre>
+// MoneySerializer extends ValueSerializer&lt;Money&gt;, Jackson 3's JsonSerializer.
+// Dates need nothing: Jackson 3 writes ISO-8601 strings by default.
+// Declaring your own @Bean JsonMapper instead means you silently lose
+// every spring.jackson.* property and every module Boot had registered.</code></pre>
       </div>
-      <div class="note tip"><span class="lbl">Views vs separate DTOs</span>Views avoid duplicate classes but hide the contract inside annotations, and they do not compose well once you have three audiences. Past two views, separate records per audience are clearer and let each one evolve independently. <span class="tag a">Boot 4</span> Jackson 3 changes defaults — ISO-8601 dates out of the box and unchecked exceptions.</div>
+      <div class="note tip"><span class="lbl">Views vs separate DTOs</span>Views avoid duplicate classes but hide the contract inside annotations, and they do not compose well once you have three audiences. Past two views, separate records per audience are clearer and let each one evolve independently.</div>
+      <div class="note"><span class="tag w">3.x</span> Boot 3 used Jackson 2: <code>com.fasterxml.jackson.databind.ObjectMapper</code>, <code>Jackson2ObjectMapperBuilderCustomizer</code>, dates as timestamps until you turned <code>WRITE_DATES_AS_TIMESTAMPS</code> off, and checked <code>IOException</code>s. Jackson 3 moved to <code>tools.jackson.*</code> but kept the <code>com.fasterxml.jackson.annotation</code> annotations, so DTOs rarely change. One default bites on upgrade: a JSON <code>null</code> for a primitive field (<code>long</code>, <code>boolean</code>) now fails instead of becoming <code>0</code>/<code>false</code>.</div>
     </div>
   </div>
 </section>

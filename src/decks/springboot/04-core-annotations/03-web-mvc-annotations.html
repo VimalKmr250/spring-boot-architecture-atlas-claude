@@ -6,14 +6,14 @@
     <div class="codelabel">OrderController.java — every common annotation in one place</div>
 <pre><code class="language-java">@RestController
 @RequestMapping("/api/orders")                    // class-level prefix
-@Validated                                        // enables @Min/@NotBlank on params
-class OrderController {
+class OrderController {                           // no @Validated: MVC itself checks
+                                                  // @Size/@NotBlank on parameters
 
     @GetMapping("/{id}")
     OrderView get(@PathVariable UUID id) { ... }
 
     @GetMapping
-    Page&lt;OrderSummary&gt; list(
+    PagedModel&lt;OrderSummary&gt; list(              // stable JSON; a raw Page logs a warning
             @RequestParam(defaultValue = "PLACED") OrderStatus status,
             @RequestParam(required = false) @Size(max = 64) String customerRef,
             @RequestHeader(value = "X-Channel", defaultValue = "web") String channel,
