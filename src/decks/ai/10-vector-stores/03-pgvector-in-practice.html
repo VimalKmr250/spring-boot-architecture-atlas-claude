@@ -49,7 +49,7 @@
 <pre><code class="language-sql">CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
--- the shape Spring AI 2.0.1 creates itself, made explicit
+-- the shape Spring AI 2.1.0 creates itself, made explicit
 CREATE TABLE IF NOT EXISTS vector_store (
     id        uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
     content   text,
@@ -65,7 +65,7 @@ CREATE INDEX IF NOT EXISTS vector_store_metadata_idx
     ON vector_store USING gin ((metadata::jsonb) jsonb_path_ops);</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">A filter as PgVector runs it · Spring AI 2.0.1</div>
+        <div class="codelabel">A filter as PgVector runs it · Spring AI 2.1.0</div>
 <pre><code class="language-plaintext">tenant == 'acme' &amp;&amp; category in ['lighting','textiles'] &amp;&amp; price &lt;= 80
 → metadata::jsonb @@ '$."tenant" == "acme" &amp;&amp; ($."category" == "lighting"
      || $."category" == "textiles") &amp;&amp; $."price" &lt;= 80'::jsonpath</code></pre>

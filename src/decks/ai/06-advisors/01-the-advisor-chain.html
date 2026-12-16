@@ -4,14 +4,17 @@
 
   <figure>
     <div class="figbox">
-      <svg viewBox="0 0 900 270" role="img" aria-label="Advisors as nested layers, outermost on the left. The request enters MessageChatMemoryAdvisor (order highest plus 200), which adds history. Then ToolCallingAdvisor (highest plus 300), which loops: every tool round trip re-runs everything to its right. Then retrieval advisors such as QuestionAnswerAdvisor or RetrievalAugmentationAdvisor and SimpleLoggerAdvisor at order 0. Then StructuredOutputValidationAdvisor near the end. The final advisor calls the ChatModel. The response flows back out through the same advisors in reverse order. Values measured on Spring AI 2.0.1.">
+      <svg viewBox="0 0 900 270" role="img" aria-label="Advisors as nested layers, outermost on the left. The request enters SessionTurnAdvisor (order highest plus 200), which finds or creates the session and compacts it after the turn. Then ToolCallingAdvisor (highest plus 300), which loops: every tool round trip re-runs everything to its right, starting with SessionMemoryAdvisor (highest plus 1000), which adds history and stores each round. Then retrieval advisors such as QuestionAnswerAdvisor or RetrievalAugmentationAdvisor and SimpleLoggerAdvisor at order 0. Then StructuredOutputValidationAdvisor near the end. The final advisor calls the ChatModel. The response flows back out through the same advisors in reverse order. Values as in Spring AI 2.1.0.">
         <rect x="10" y="20" width="880" height="200" rx="10" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.35"></rect>
-        <text x="22" y="40" font-size="10.5" font-weight="600" fill="currentColor">MessageChatMemoryAdvisor · HIGHEST+200</text>
-        <text x="22" y="55" font-size="9" fill="currentColor" opacity="0.8">in: add history · out: save turn</text>
+        <text x="22" y="40" font-size="10.5" font-weight="600" fill="currentColor">SessionTurnAdvisor · HIGHEST+200</text>
+        <text x="22" y="55" font-size="9" fill="currentColor" opacity="0.8">in: find or create the session · out: compact</text>
 
         <rect x="160" y="64" width="720" height="146" rx="10" fill="#3AA79B" fill-opacity="0.06" stroke="#3AA79B" stroke-width="1.3"></rect>
         <text x="172" y="84" font-size="10.5" font-weight="600" fill="currentColor">ToolCallingAdvisor · HIGHEST+300</text>
         <text x="172" y="99" font-size="9" fill="currentColor" opacity="0.8">loops while the model asks for tools</text>
+        <rect x="172" y="148" width="208" height="48" rx="8" fill="#3AA79B" fill-opacity="0.10" stroke="#3AA79B" stroke-width="1.2"></rect>
+        <text x="182" y="166" font-size="10" font-weight="600" fill="currentColor">SessionMemoryAdvisor · HIGHEST+1000</text>
+        <text x="182" y="182" font-size="9" fill="currentColor" opacity="0.8">in: add history · out: store each round</text>
 
         <rect x="390" y="108" width="480" height="94" rx="10" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.45"></rect>
         <text x="402" y="127" font-size="10.5" font-weight="600" fill="currentColor">RAG advisors · SimpleLoggerAdvisor · SafeGuardAdvisor · order 0</text>
@@ -33,12 +36,12 @@
         <text x="22" y="262" font-size="9" fill="currentColor" opacity="0.75">response: the same layers in reverse ←</text>
       </svg>
     </div>
-    <figcaption>Orders measured on Spring AI 2.0.1. "HIGHEST" is <code>Ordered.HIGHEST_PRECEDENCE</code>; most built-ins default to 0, so their relative order follows registration.</figcaption>
+    <figcaption>Orders as in Spring AI 2.1.0. "HIGHEST" is <code>Ordered.HIGHEST_PRECEDENCE</code>; most built-ins default to 0, so their relative order follows registration.</figcaption>
   </figure>
 
   <div class="grid3">
-    <div class="card"><h4>Memory outside the tool loop</h4><p>Memory runs once per user turn: it loads history before the loop and saves the final exchange after it. Advisors ordered after <code>ToolCallingAdvisor</code>, such as RAG and logging, run on every tool round trip, so a three-tool answer retrieves three times. Order an advisor before the tool advisor if it should run once.</p></div>
-    <div class="card"><h4>Guards go first</h4><p><code>SafeGuardAdvisor</code> defaults to order 0, so memory has already stored the message it is about to block. Give it, and any redaction advisor, an order below <code>HIGHEST_PRECEDENCE + 200</code> so nothing sensitive reaches memory, retrieval or logs.</p></div>
-    <div class="card"><h4>Advisors share a context map</h4><p>Each request carries a <code>context()</code> map that advisors read and write: the conversation id for memory, retrieved documents for citations, your own flags. Set values per call with <code>.advisors(a -&gt; a.param(key, value))</code>.</p></div>
+    <div class="card"><h4>Memory on both sides of the loop</h4><p>The turn advisor runs once per user turn, outside the loop. The memory advisor runs inside it on every round, so tool calls and results are stored in order. Other advisors ordered after <code>ToolCallingAdvisor</code>, such as RAG and logging, also run on every round, so a three-tool answer retrieves three times. Order an advisor before the tool advisor if it should run once.</p></div>
+    <div class="card"><h4>Guards go first</h4><p><code>SafeGuardAdvisor</code> defaults to order 0, so the memory advisor has already stored the message it is about to block. Give it, and any redaction advisor, an order below <code>HIGHEST_PRECEDENCE + 200</code> so nothing sensitive reaches memory, retrieval or logs.</p></div>
+    <div class="card"><h4>Advisors share a context map</h4><p>Each request carries a <code>context()</code> map that advisors read and write: the session id for memory, retrieved documents for citations, your own flags. Set values per call with <code>.advisors(a -&gt; a.param(key, value))</code>.</p></div>
   </div>
 </section>

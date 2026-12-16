@@ -1,6 +1,6 @@
 <section class="slide" data-sec="Chat memory" data-title="Conversation memory in code">
   <h2>A multi-turn chat API with memory, ownership checks and a delete</h2>
-  <p class="dek">The auto-configured <code>ChatMemory</code> bean keeps a 20-message window per conversation, stored in memory unless a repository starter is present. Add the advisor as a default, pass the conversation id on each request, and treat the id like any other resource identifier: issued by the server, owned by a user, checked on every access, deletable on request.</p>
+  <p class="dek">The session API needs a <code>SessionService</code> bean, which Boot creates from the JDBC session starter. Add the session advisors as defaults and pass the session id on each request. Treat the id like any other resource identifier: the server issues it, a user owns it, every access checks it, and it can be deleted on request. The owner is stored in the session's own metadata, so no separate ownership table is needed.</p>
 
   <div class="split">
     <div class="codewrap">
@@ -11,14 +11,13 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.security.Principal;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
-import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.session.CreateSessionRequest;
+import org.springframework.ai.session.Session;
+import org.springframework.ai.session.SessionAttributes;
+import org.springframework.ai.session.SessionService;
+import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -27,34 +26,33 @@ import org.springframework.web.server.ResponseStatusException;
 class SupportChatController {
 
     record UserText(@NotBlank @Size(max = 2_000) String text) {}
-
     record Reply(String conversationId, String text) {}
 
     private final ChatClient chatClient;
-    private final ChatMemory chatMemory;
-    private final ConversationOwners owners;
+    private final SessionService sessions;
 
-    SupportChatController(ChatClient.Builder builder, ChatMemory chatMemory,
-                          ConversationOwners owners) {
+    SupportChatController(ChatClient.Builder builder, SessionService sessions) {
         this.chatClient = builder
                 .defaultSystem("You are Acme Retail's support assistant. Be brief.")
-                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+                .defaultAdvisors(SessionAdvisors.builder(sessions).build())   // turn + memory
                 .build();
-        this.chatMemory = chatMemory;
-        this.owners = owners;
+        this.sessions = sessions;
     }
 
     @PostMapping
     Reply start(@Valid @RequestBody UserText first, Principal user) {
-        return send(owners.open(user.getName()), first, user);
+        Session session = sessions.create(CreateSessionRequest.builder()     // id: a UUID
+                .metadata(SessionAttributes.PRINCIPAL_NAME, user.getName())  // the owner, indexed
+                .build());
+        return send(session.id(), first, user);
     }
 
     @PostMapping("/{id}/messages")
     Reply send(@PathVariable String id, @Valid @RequestBody UserText message, Principal user) {
-        owners.requireOwner(id, user.getName());
+        requireOwner(id, user);
         String text = chatClient.prompt()
                 .user(message.text())
-                .advisors(a -&gt; a.param(ChatMemory.CONVERSATION_ID, id))
+                .advisors(SessionAdvisors.session(id))
                 .call()
                 .content();
         return new Reply(id, text);
@@ -63,24 +61,13 @@ class SupportChatController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@PathVariable String id, Principal user) {
-        owners.requireOwner(id, user.getName());
-        chatMemory.clear(id);                       // the user's "forget this" button
-    }
-}
-
-@Component
-class ConversationOwners {
-
-    private final Map&lt;String, String&gt; ownerById = new ConcurrentHashMap&lt;&gt;();   // a table in production
-
-    String open(String userName) {
-        String id = UUID.randomUUID().toString();   // 36 chars: fits the JDBC schema
-        ownerById.put(id, userName);
-        return id;
+        requireOwner(id, user);
+        sessions.delete(id);                        // the session and its whole event log
     }
 
-    void requireOwner(String id, String userName) {
-        if (!userName.equals(ownerById.get(id))) {
+    private void requireOwner(String id, Principal user) {
+        Session session = sessions.findById(id);
+        if (session == null || !user.getName().equals(SessionAttributes.principalName(session))) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);   // do not reveal it exists
         }
     }
@@ -88,18 +75,20 @@ class ConversationOwners {
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">What the model receives on turn 2 · verified with a stub model</div>
-<pre><code class="language-plaintext">USER:      Where is order 1042?
+        <div class="codelabel">What the model receives on turn 2 · Spring AI 2.1.0 with a stub model</div>
+<pre><code class="language-plaintext">SYSTEM:    You are Acme Retail's support assistant. Be brief.
+USER:      Where is order 1042?
 ASSISTANT: It ships tomorrow.
 USER:      Can I change the address?</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">Without a conversation id · Spring AI 2.0.1</div>
-<pre><code class="language-plaintext">java.lang.IllegalArgumentException: conversationId cannot be null</code></pre>
+        <div class="codelabel">Without a session id · Spring AI 2.1.0</div>
+<pre><code class="language-plaintext">java.lang.IllegalStateException: No session ID found in advisor context.
+Set SESSION_ID_CONTEXT_KEY on every request: ...</code></pre>
       </div>
-      <div class="note tip"><span class="lbl">The window counts messages, not tokens</span>A 20-message window of short questions is a few hundred tokens; 20 messages that each paste a contract can overflow the context window. Size the window from real conversations, and cap the size of each user message at the API, as <code>@Size</code> does here.</div>
-      <div class="note"><span class="lbl">Memory and tools</span>In 2.0 the memory advisor sits outside the tool loop, so one user turn is stored as one user message and one final answer, not the intermediate tool calls. If you need the full trace, including tool calls, for audit, look at the community <code>spring-ai-session</code> project, an event-sourced replacement for <code>ChatMemory</code>.</div>
-      <div class="note warn"><span class="lbl">Stateless service, stateful store</span>With the default in-memory repository, a restart forgets every conversation and two instances behind a load balancer each see half of it. Use a shared repository in any deployed environment: next slide.</div>
+      <div class="note warn"><span class="lbl">No compaction, no limit</span>These advisors have no compaction trigger, so every call sends the whole conversation. The old <code>MessageWindowChatMemory</code> capped it at 20 messages by default. Add a trigger and a window (next two slides) before a conversation can outgrow the context window, and cap each user message at the API, as <code>@Size</code> does here.</div>
+      <div class="note"><span class="lbl">Memory and tools</span>The memory advisor runs inside the tool loop, so a turn that calls one tool stores four events: the user message, the tool call, the tool result and the answer. Later turns see the earlier tool results. <span class="tag w">2.0</span> <code>MessageChatMemoryAdvisor</code> sat outside the loop and stored only the question and the final answer.</div>
+      <div class="note tip"><span class="lbl">Where sessions live</span>With <code>spring-ai-starter-model-session-jdbc</code>, Boot creates the <code>SessionService</code> on your database (next slide). Without it there is no <code>SessionService</code> bean. For tests and local runs, declare an <code>InMemorySessionRepository</code> bean. Never use it behind a load balancer, where each instance would see only part of each conversation.</div>
     </div>
   </div>
 </section>

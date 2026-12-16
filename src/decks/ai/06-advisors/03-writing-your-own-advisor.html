@@ -41,7 +41,7 @@ public class PiiRedactionAdvisor implements BaseAdvisor {
         return response;                               // nothing to undo on the way out
     }
 
-    /** Before memory (HIGHEST + 200), so raw values are never stored either. */
+    /** Before the session advisors (HIGHEST + 200 and + 1000): raw values are never stored. */
     @Override
     public int getOrder() {
         return Ordered.HIGHEST_PRECEDENCE + 100;
@@ -66,17 +66,18 @@ public class PiiRedactionAdvisor implements BaseAdvisor {
       <div class="codewrap">
         <div class="codelabel">Register it (excerpt)</div>
 <pre><code class="language-java">ChatClient client = builder
-        .defaultAdvisors(new PiiRedactionAdvisor(),
-                         MessageChatMemoryAdvisor.builder(chatMemory).build())
+        .defaultAdvisors(new PiiRedactionAdvisor())
+        .defaultAdvisors(SessionAdvisors.builder(sessions).build())
         .build();</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">What the model receives · verified on Spring AI 2.0.1 with a stub model</div>
+        <div class="codelabel">What the model receives · verified on Spring AI 2.1.0 with a stub model</div>
 <pre><code class="language-plaintext">user wrote:  Refund to anna.k@example.com or call +44 20 7946 0958.
              Card 4111 1111 1111 1111 was charged twice.
 model sees:  Refund to [EMAIL] or call [PHONE].
              Card [CARD] was charged twice.
-context:     pii.redacted.count = 3</code></pre>
+context:     pii.redacted.count = 3
+session log: the redacted text, never the raw values</code></pre>
       </div>
       <div class="tblwrap">
         <table class="tbl">

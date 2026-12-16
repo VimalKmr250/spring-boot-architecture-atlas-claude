@@ -5,7 +5,7 @@
   <div class="split">
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">The tool exchange from the previous slide · verified on Spring AI 2.0.1 with a stub model</div>
+        <div class="codelabel">The tool exchange from the previous slide · verified on Spring AI 2.1.0 with a stub model</div>
 <pre><code class="language-plaintext">call 1 → model    SYSTEM, USER "Where is order 1042?", tools [getOrderStatus, recentOrders]
 model  → app      tool call getOrderStatus {"orderId":"1042"}
 app    → tool     getOrderStatus("1042", ToolContext{customerId=cust-7})
@@ -16,7 +16,8 @@ model  → app      "It shipped with DHL and should arrive on 8 October."
 same request as customer cust-9 (not the owner):
 call 2 → model    … + TOOL "No order 1042 for this customer"     ← the exception message
 
-chat memory after the turn: USER question + final ASSISTANT answer only
+with the session advisors, the turn is stored as four events:
+  USER, ASSISTANT (tool call), TOOL (result), ASSISTANT (answer)
 
 returnDirect tool (below): 1 model call, and content() is the tool's JSON
   {"orderId":"1042","labelUrl":"https://acme.example/labels/1042-cust-7"}</code></pre>
