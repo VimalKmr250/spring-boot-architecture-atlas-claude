@@ -7,9 +7,9 @@
       <thead><tr><th>Collector</th><th>Pause times</th><th>Throughput</th><th>Use when</th></tr></thead>
       <tbody>
         <tr><td><b>G1</b> <span class="tag g">default</span></td><td>Tens of ms, target-driven</td><td>Very good</td><td>Almost every enterprise service. Start here and stay unless you measure a reason</td></tr>
-        <tr><td><b>ZGC</b> (generational, JDK 21+)</td><td>Sub-millisecond, independent of heap size</td><td>Slightly lower</td><td>Large heaps (&gt; 16 GB) or a hard p99 latency requirement</td></tr>
+        <tr><td><b>ZGC</b> (generational only since JDK 24)</td><td>Sub-millisecond, independent of heap size</td><td>Slightly lower</td><td>Large heaps (&gt; 16 GB) or a hard p99 latency requirement</td></tr>
         <tr><td><b>Parallel</b></td><td>Long, stop-the-world</td><td>Highest</td><td>Batch jobs where total throughput matters and pauses do not</td></tr>
-        <tr><td><b>Serial</b></td><td>Long</td><td>Low, tiny footprint</td><td>Small containers, one core — often chosen automatically, usually wrong for a web service</td></tr>
+        <tr><td><b>Serial</b></td><td>Long</td><td>Low, tiny footprint</td><td>Small containers, one core — chosen automatically there up to JDK 26, usually wrong for a web service</td></tr>
       </tbody>
     </table>
   </div>
@@ -26,7 +26,7 @@
   -Xlog:gc*:file=/logs/gc.log:time,uptime:filecount=5,filesize=20M
   -XX:+ExitOnOutOfMemoryError         # die fast, let the orchestrator replace you
   -Duser.timezone=UTC</code></pre>
-      <div class="note warn" style="margin-top:12px"><span class="lbl">The container CPU trap</span>The JVM picks its collector and thread-pool sizes from available processors. A limit of <code>500m</code> CPU makes <code>availableProcessors()</code> report <b>1</b>, which selects SerialGC and sizes the common ForkJoinPool to one thread. Give the container at least 2 full cores, or set <code>-XX:ActiveProcessorCount</code> explicitly.</div>
+      <div class="note warn" style="margin-top:12px"><span class="lbl">The container CPU trap</span>The JVM picks its collector and thread-pool sizes from available processors. A limit of <code>500m</code> CPU makes <code>availableProcessors()</code> report <b>1</b>, which on JDK 25 selects SerialGC and sizes the common ForkJoinPool to one thread. JDK 27 (JEP 523) keeps G1 as the default even on one CPU, but the pools sized from the processor count still shrink. Give the container at least 2 full cores, or set <code>-XX:ActiveProcessorCount</code> explicitly.</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="card accent">

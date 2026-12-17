@@ -1,10 +1,10 @@
 <section class="slide" data-sec="MongoDB modelling" data-title="Time-series collections and TTL indexes">
   <h2>For monitoring data, a time-series collection applies the bucket pattern for you, and a TTL index deletes old data on its own</h2>
-  <p class="dek">A <b>time-series collection</b> (MongoDB 5.0 and later) accepts one document per measurement but stores them internally in compressed buckets, grouped by the <code>metaField</code>, here the host, and by time. Queries look like queries on ordinary documents. A <b>TTL index</b> on a date field tells a background task, which runs every 60 seconds, to delete documents older than <code>expireAfterSeconds</code>. That suits sessions, one-time tokens and raw metrics. Time-series collections take the same option, <code>expireAfterSeconds</code>, at creation.</p>
+  <p class="dek">A <b>time-series collection</b> (MongoDB 5.0 and later) accepts one document per measurement but stores them internally in compressed buckets, grouped by the <code>metaField</code>, here the host, and by time. Queries look like queries on ordinary documents. A <b>TTL index</b> on a date field tells a background task, which runs every 60 seconds, to delete documents older than <code>expireAfterSeconds</code>. That suits sessions, one-time tokens and raw metrics. Time-series collections take the same option, <code>expireAfterSeconds</code>, at creation. Since MongoDB 9.0 a time-series collection is one namespace: the separate <code>system.buckets</code> collection of earlier versions is gone, and <code>renameCollection</code> works on it.</p>
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">timeseries.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">timeseries.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">// 1  the same 1,008,000 CPU samples: big_metrics is a time-series collection; copy them into plain documents
 db.metrics_plain.drop();
 db.big_metrics.aggregate([{ $project: { _id: 0, host: 1, ts: 1, cpu: 1 } }, { $out: 'metrics_plain' }]);
@@ -39,9 +39,9 @@ db.sessions.drop();</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · timeseries.js · the plain copy's sizes vary slightly by run</div>
-<pre><code class="language-plaintext">time-series: 0.8 MB data + 0.4 MB indexes
-plain:       20.1 MB data + 38.9 MB indexes
+        <div class="codelabel">Output on MongoDB 9.0 · timeseries.js · storage sizes vary by run</div>
+<pre><code class="language-plaintext">time-series: 0.4 MB data + 0.2 MB indexes
+plain:       18.5 MB data + 37.9 MB indexes
 { _id: ISODate('2026-03-05T00:00:00.000Z'), avgCpu: 50.3, samples: 60 }
 { _id: ISODate('2026-03-05T01:00:00.000Z'), avgCpu: 50.3, samples: 60 }
 { _id: ISODate('2026-03-05T02:00:00.000Z'), avgCpu: 50.3, samples: 60 }
@@ -63,7 +63,7 @@ right after insert: 2
   </div>
 
   <div class="grid3">
-    <div class="note good"><span class="lbl">Twenty-five times smaller</span>The 1,008,000 samples took 0.8 MB of data as a time-series collection, against 20.1 MB as plain documents, and 0.4 MB of indexes against 38.9 MB. Synthetic samples this regular compress unusually well; with real metrics expect a smaller saving, but still several times.</div>
+    <div class="note good"><span class="lbl">Over forty times smaller</span>The 1,008,000 samples took 0.4 MB of data as a time-series collection, against 18.5 MB as plain documents, and 0.2 MB of indexes against 37.9 MB. Synthetic samples this regular compress unusually well; with real metrics expect a smaller saving, but still several times.</div>
     <div class="note warn"><span class="lbl">TTL is approximate</span>The stale session vanished within the 65 seconds, not at the 30-second mark: the TTL monitor runs once a minute and may fall behind on a busy server. Never rely on TTL for security expiry: also check the timestamp in the query that uses the document.</div>
     <div class="note tip"><span class="lbl">Say it in the interview</span>"For metrics I use a time-series collection with the source as the meta field and a retention period, and I keep rollups in a separate collection via <code>$merge</code>. A TTL index handles expiry for sessions and tokens." The SQL side of the same store is in <a data-deck="db" data-slide="Case study: a metrics and monitoring store">the monitoring case study</a>.</div>
   </div>

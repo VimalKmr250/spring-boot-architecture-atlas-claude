@@ -83,7 +83,7 @@ bytes allocated per element: ArrayList grown 14.6, presized 4.0, LinkedList 24.0
             <tr><td>0 → 10 → 15 → 22</td><td>A new list shares one empty array and allocates 10 slots on the first <code>add</code>. Each growth is <code>old + old/2</code>.</td></tr>
             <tr><td>grown 14.6</td><td>Each growth copies into a new array and discards the old one. The live list costs 4 to 6 bytes per element; the garbage costs the rest.</td></tr>
             <tr><td>presized 4.0</td><td>One reference per element, 4 bytes with compressed pointers. <code>new ArrayList&lt;&gt;(n)</code> when you know <code>n</code>.</td></tr>
-            <tr><td>LinkedList 24.0</td><td>One node per element: a 12-byte object header and three 4-byte references (item, next, prev).</td></tr>
+            <tr><td>LinkedList 24.0</td><td>One node per element: a 12-byte object header and three 4-byte references (item, next, prev). JDK 27's compact headers make it 8 + 12, which still rounds up to 24.</td></tr>
             <tr><td><code>get(n/2)</code></td><td><code>get(n/2)</code> walks 500,000 nodes per call, from the nearer end, missing the cache at almost every step.</td></tr>
           </tbody>
         </table>

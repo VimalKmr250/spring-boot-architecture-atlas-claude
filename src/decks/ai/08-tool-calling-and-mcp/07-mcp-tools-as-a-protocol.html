@@ -1,6 +1,6 @@
 <section class="slide" data-sec="Tool calling and MCP" data-title="MCP: tools as a protocol">
   <h2>MCP lets one team publish tools that any AI application can use</h2>
-  <p class="dek">The Model Context Protocol (MCP) standardises how an AI application discovers and calls tools, reads resources and fetches prompt templates from a separate server. Instead of every assistant re-implementing "check stock", the inventory team runs an MCP server once; Spring AI apps, IDE assistants and desktop chat clients all connect to it. Spring AI 2.0 ships MCP Java SDK 2.0, with Streamable HTTP as the default transport.</p>
+  <p class="dek">The Model Context Protocol (MCP) standardises how an AI application discovers and calls tools, reads resources and fetches prompt templates from a separate server. Instead of every assistant re-implementing "check stock", the inventory team runs an MCP server once; Spring AI apps, IDE assistants and desktop chat clients all connect to it. Spring AI 2.1 ships MCP Java SDK 2.2.0. Streamable HTTP is still the default transport, and both sides can opt in to the 2026-07-28 revision of the specification with <code>protocol: modern</code>.</p>
 
   <figure>
     <div class="figbox">
@@ -78,7 +78,8 @@ public class InventoryMcpTools {
       server:
         name: acme-inventory
         version: 1.4.0
-        protocol: streamable          # the default; endpoint /mcp</code></pre>
+        protocol: streamable          # the default; endpoint /mcp
+                                      # modern = the 2026-07-28 revision</code></pre>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
@@ -117,8 +118,10 @@ class StockAssistant {
         streamable-http:
           connections:
             inventory:
-              url: https://inventory-mcp.internal.acme.example</code></pre>
+              url: https://inventory-mcp.internal.acme.example
+              protocol: modern        # only if the server speaks 2026-07-28</code></pre>
       </div>
+      <div class="note"><span class="lbl">The 2026-07-28 revision</span>The new revision has no sessions. Every request stands alone, and a client discovers a server with <code>server/discover</code>, so modern servers scale like stateless HTTP services. It also deprecates Roots, Sampling, Logging and Dynamic Client Registration. Do not build new features on them. Spring AI speaks both revisions, chosen per server and per connection.</div>
       <div class="note warn"><span class="lbl">An MCP server is a trust decision</span>Its tool descriptions go into your prompt and its results go into your context: a malicious or compromised server can inject instructions. Connect only to servers you operate or vet, secure them with OAuth 2.0 or API keys, filter which tools you expose with an <code>McpToolFilter</code> bean, and apply the same least-privilege rules as local tools.</div>
     </div>
   </div>

@@ -6,7 +6,7 @@
     <div class="card">
       <h3>Batch &amp; scheduling</h3>
       <dl class="kv" style="margin-top:8px">
-        <dt><code>-batch</code></dt><dd>Jobs, steps, chunk-oriented processing, restartability, and the <code>BATCH_*</code> metadata tables that make a failed job resumable from the last commit point. For end-of-day reconciliation, statement generation, bulk file loads.</dd>
+        <dt><code>-batch-jdbc</code></dt><dd>Jobs, steps, chunk-oriented processing, restartability, and the <code>BATCH_*</code> metadata tables that make a failed job resumable from the last commit point. For end-of-day reconciliation, statement generation, bulk file loads. Plain <code>-batch</code> keeps job state in memory: fine for a run-once job, useless for restarts.</dd>
         <dt><code>-quartz</code></dt><dd>Clustered, persistent scheduling. Use when the schedule must survive restarts and must fire exactly once across a fleet.</dd>
         <dt><code>@Scheduled</code></dt><dd>Built into the core — no starter. Fine for a single instance; on N pods it fires N times unless you add a lock (ShedLock, or a database advisory lock).</dd>
       </dl>
@@ -15,35 +15,37 @@
     <div class="card">
       <h3>Cloud &amp; ops</h3>
       <dl class="kv" style="margin-top:8px">
-        <dt><code>-oauth2-resource-server</code></dt><dd>Validate incoming JWTs. What your API uses.</dd>
-        <dt><code>-oauth2-client</code></dt><dd>Obtain tokens to call others — client-credentials for service-to-service.</dd>
+        <dt><code>-security-oauth2-resource-server</code></dt><dd>Validate incoming JWTs. What your API uses.</dd>
+        <dt><code>-security-oauth2-client</code></dt><dd>Obtain tokens to call others — client-credentials for service-to-service.</dd>
         <dt><code>cloud-config-client</code></dt><dd>Externalised config with refresh. Weigh against ConfigMaps + a restart, which is simpler and usually enough.</dd>
-        <dt><code>cloud-openfeign</code></dt><dd>Declarative HTTP clients. <span class="tag a">Boot 4</span> Spring's own <code>@ImportHttpServices</code> covers most of this natively now.</dd>
-        <dt><code>resilience4j-spring-boot3</code></dt><dd>Circuit breaker, bulkhead, rate limiter with Actuator endpoints. <span class="tag a">Boot 4</span> core <code>@Retryable</code> and <code>@ConcurrencyLimit</code> cover the common cases.</dd>
+        <dt><code>cloud-openfeign</code></dt><dd>Declarative HTTP clients. Framework 7's own HTTP interface clients, registered with <code>@ImportHttpServices</code>, cover most of this without Spring Cloud.</dd>
+        <dt><code>resilience4j-spring-boot4</code></dt><dd>Circuit breaker, bulkhead, rate limiter with Actuator endpoints. For retry and concurrency limits alone, Framework 7's core <code>@Retryable</code> and <code>@ConcurrencyLimit</code> are enough. <span class="tag w">3.x</span> the artifact is <code>resilience4j-spring-boot3</code>.</dd>
         <dt><code>vault-config</code></dt><dd>Secrets, and — the part that matters — dynamically issued, short-lived database credentials.</dd>
         <dt><code>-cache</code></dt><dd><code>@Cacheable</code> plus a provider (Caffeine local, Redis shared).</dd>
-        <dt><code>spring-ai-starter-*</code></dt><dd>LLM chat and embedding models, vector stores, chat memory, MCP. <span class="tag a">Boot 4</span> Spring AI 2.0 requires Boot 4: see the <a data-deck="ai" data-slide="Project setup">Spring AI tab</a>.</dd>
+        <dt><code>spring-ai-starter-*</code></dt><dd>LLM chat and embedding models, vector stores, conversation sessions, MCP. Spring AI 2.1 requires Boot 4.2: see the <a data-deck="ai" data-slide="Project setup">Spring AI tab</a>.</dd>
       </dl>
     </div>
   </div>
 
   <div class="codewrap">
-    <div class="codelabel">A Spring Batch step — chunked, restartable, and the reason batch exists</div>
+    <div class="codelabel">A Spring Batch 6 step — chunked, restartable, and the reason batch exists</div>
 <pre><code class="language-java">@Bean
 Step reconcilePayments(JobRepository repo, PlatformTransactionManager tx,
                        ItemReader&lt;PaymentRecord&gt; reader,
                        ItemProcessor&lt;PaymentRecord, Reconciliation&gt; processor,
                        ItemWriter&lt;Reconciliation&gt; writer) {
     return new StepBuilder("reconcilePayments", repo)
-            .&lt;PaymentRecord, Reconciliation&gt;chunk(500, tx)   // commit every 500 items
+            .&lt;PaymentRecord, Reconciliation&gt;chunk(500)   // commit every 500 items
+            .transactionManager(tx)
             .reader(reader).processor(processor).writer(writer)
             .faultTolerant()
               .skipLimit(50).skip(MalformedRecordException.class)   // tolerate bad rows
-              .retryLimit(3).retry(TransientDatabaseException.class)
+              .retryLimit(3).retry(TransientDatabaseException.class) // 3 retries after the first try
             .build();
 }
 // Crash at item 12,300 of 500,000? Restart resumes from the last committed chunk,
-// because the BATCH_STEP_EXECUTION table recorded it. That is the whole value.</code></pre>
+// because the BATCH_STEP_EXECUTION table recorded it. That is the whole value.
+// 3.x (Batch 5): chunk(500, tx), and retryLimit(3) meant 3 attempts in total.</code></pre>
   </div>
 </section>
 

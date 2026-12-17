@@ -86,5 +86,5 @@ public class TokenBudgetAdvisor implements BaseAdvisor {
     </div>
   </div>
 
-  <div class="note tip"><span class="lbl">Usage</span><code>.advisors(new TokenBudgetAdvisor(200_000))</code> on the client, and <code>.advisors(a -&gt; a.param(TokenBudgetAdvisor.USER, userId))</code> per request. Map <code>BudgetExceededException</code> to HTTP 429 with a friendly message. It sits outside the tool loop, and that is fine: verified on Spring AI 2.0.1, the final response's usage is the sum of every model call in the loop (a tool call plus the answer at 110 tokens each reported 220). With a 300-token budget, the third request was refused before any model call.</div>
+  <div class="note tip"><span class="lbl">Usage</span><code>.advisors(new TokenBudgetAdvisor(200_000))</code> on the client, and <code>.advisors(a -&gt; a.param(TokenBudgetAdvisor.USER, userId))</code> per request. Map <code>BudgetExceededException</code> to HTTP 429 with a friendly message. It sits outside the tool loop, and that is fine: verified on Spring AI 2.1.0, the final response's usage is the sum of every model call in the loop (a tool call plus the answer at 110 tokens each reported 220). With a 300-token budget, the third request was refused before any model call.</div>
 </section>

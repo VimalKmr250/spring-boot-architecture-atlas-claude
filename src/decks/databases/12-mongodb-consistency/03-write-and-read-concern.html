@@ -4,7 +4,7 @@
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">wc-up.js · MongoDB 8.3, three-member replica set rs1</div>
+      <div class="codelabel">wc-up.js · MongoDB 9.0, three-member replica set rs1</div>
 <pre><code class="language-javascript">// all three members up: each write concern is acknowledged
 db.payments_log.drop();
 for (const w of [1, 'majority', 3]) {
@@ -14,7 +14,7 @@ for (const w of [1, 'majority', 3]) {
 print('members:', rs.status().members.map(m =&gt; m.name.split(':')[0] + ' ' + m.stateStr).join(', '));</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · wc-up.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · wc-up.js</div>
 <pre><code class="language-plaintext">w: 1        acknowledged: true
 w: majority acknowledged: true
 w: 3        acknowledged: true
@@ -39,7 +39,7 @@ for (const w of ['majority', 3]) {
 print('refund events on the primary:', db.payments_log.countDocuments({ event: 'refunded' }));</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · wc-down.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · wc-down.js</div>
 <pre><code class="language-plaintext">members: rs1a PRIMARY, rs1b SECONDARY, rs1c (not reachable/healthy)
 w: majority acknowledged
 w: 3        MongoWriteConcernError: waiting for replication timed out

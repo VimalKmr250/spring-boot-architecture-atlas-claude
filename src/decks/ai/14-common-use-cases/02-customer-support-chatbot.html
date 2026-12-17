@@ -13,10 +13,10 @@ import jakarta.validation.constraints.Size;
 import java.security.Principal;
 import java.util.Map;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
-import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.model.ToolContext;
+import org.springframework.ai.session.SessionService;
+import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.ai.vectorstore.SearchRequest;
@@ -34,7 +34,7 @@ class SupportBotController {
 
     private final ChatClient chatClient;
 
-    SupportBotController(ChatClient.Builder builder, ChatMemory chatMemory,
+    SupportBotController(ChatClient.Builder builder, SessionService sessions,
                          VectorStore vectorStore, SupportTools tools) {
         this.chatClient = builder
                 .defaultSystem("""
@@ -43,9 +43,8 @@ class SupportBotController {
                         Use the tools for anything about a specific order.
                         If the customer asks for a person, is upset, or you cannot
                         help, call escalateToHuman. Keep answers under 80 words.""")
-                .defaultAdvisors(
-                        MessageChatMemoryAdvisor.builder(chatMemory).build(),
-                        QuestionAnswerAdvisor.builder(vectorStore)
+                .defaultAdvisors(SessionAdvisors.builder(sessions).build())
+                .defaultAdvisors(QuestionAnswerAdvisor.builder(vectorStore)
                                 .searchRequest(SearchRequest.builder()
                                         .topK(4)
                                         .similarityThreshold(0.5)
@@ -56,13 +55,13 @@ class SupportBotController {
                 .build();
     }
 
-    /** Ownership of the conversation id is checked as on "Conversation memory in code". */
+    /** Ownership of the session id is checked as on "Conversation memory in code". */
     @PostMapping(value = "/{conversationId}/messages", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     Flux&lt;String&gt; chat(@PathVariable String conversationId,
                       @Valid @RequestBody UserText body, Principal customer) {
         return chatClient.prompt()
                 .user(body.text())
-                .advisors(a -&gt; a.param(ChatMemory.CONVERSATION_ID, conversationId))
+                .advisors(SessionAdvisors.session(conversationId))
                 .toolContext(Map.of("customerId", customer.getName()))
                 .stream()
                 .content();
@@ -108,7 +107,7 @@ class SupportTools {
         <table class="tbl">
           <thead><tr><th>Piece</th><th>Why it is there</th></tr></thead>
           <tbody>
-            <tr><td>Memory advisor</td><td>Follow-ups ("and the other order?") work; conversations survive restarts with a JDBC repository</td></tr>
+            <tr><td>Session advisors</td><td>Follow-ups ("and the other order?") work; conversations survive restarts with the JDBC session repository</td></tr>
             <tr><td>QA advisor + <code>audience</code> filter</td><td>Policy answers come from customer-facing articles only, never internal runbooks</td></tr>
             <tr><td>Tools with <code>ToolContext</code></td><td>Order questions answered from live data, scoped to the logged-in customer</td></tr>
             <tr><td>Escalation tool</td><td>The model can hand over; your code can also force it (keywords, repeated failures, VIP customers)</td></tr>

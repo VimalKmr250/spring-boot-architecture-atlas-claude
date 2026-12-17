@@ -4,7 +4,7 @@
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">transactions.js · MongoDB 8.3, mongosh, one-node replica set</div>
+      <div class="codelabel">transactions.js · MongoDB 9.0, mongosh, one-node replica set</div>
 <pre><code class="language-javascript">db.accounts.updateOne({ _id: 1 }, { $set: { balance: Decimal128('500.00') } });
 db.accounts.updateOne({ _id: 2 }, { $set: { balance: Decimal128('300.00') } });
 
@@ -42,7 +42,7 @@ print('withTransaction committed after', attempts, 'attempt(s); balances',
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
-        <div class="codelabel">Output on MongoDB 8.3 · transactions.js</div>
+        <div class="codelabel">Output on MongoDB 9.0 · transactions.js</div>
 <pre><code class="language-plaintext">inside the transaction, others still see: 500.00
 after commit: 400.00 400.00
 WriteConflict | labels: ["TransientTransactionError"]
@@ -62,7 +62,7 @@ withTransaction committed after 1 attempt(s); balances 350.00 / 390.00</code></p
 
   <div class="grid3">
     <div class="note bad"><span class="lbl">Not like SQL locking</span>Transaction B did not wait for A to commit; it failed at once with <code>WriteConflict</code>. Code written for a relational database, which expects to block and then proceed, sees an exception instead. Always use the driver's <code>withTransaction</code> or an equivalent retry loop.</div>
-    <div class="note warn"><span class="lbl">Limits and costs</span>Transactions are limited to 60 seconds by default (<code>transactionLifetimeLimitSeconds</code>). They hold resources on the server while open and add commit latency, especially across shards. Keep them short, touch few documents, and do not call other services inside them.</div>
+    <div class="note warn"><span class="lbl">Limits and costs</span>Transactions are limited to 60 seconds by default (<code>transactionLifetimeLimitSeconds</code>). They hold resources on the server while open and add commit latency, especially across shards. Keep them short, touch few documents, and do not call other services inside them. Since 9.0 the server also caps open transactions at 10,000 (<code>maxConcurrentMultiDocumentTransactions</code>); beyond that a new one fails with <code>TooManyOpenTransactions</code>.</div>
     <div class="note tip"><span class="lbl">Say it in the interview</span>"MongoDB transactions give snapshot isolation across documents, with optimistic conflicts: a TransientTransactionError means retry the whole transaction. I prefer a model where one document holds the invariant, and use transactions for the rare cross-document case such as a transfer." Spring's <code>@Transactional</code> works with MongoDB through <code>MongoTransactionManager</code>.</div>
   </div>
 </section>
