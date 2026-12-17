@@ -52878,7 +52878,7 @@ void onlyOneOfManyUsersHoldsTheLastSeat() throws Exception {
           <li>Other tabs go further on neighbouring ground: lambdas and <code>Optional</code> in <b>Java streams</b>, design patterns in <b>Low-level design</b>, container memory and GC tuning in <b>Spring Boot</b>. This tab links to them rather than repeating them.</li>
         </ul>
       </div>
-      <div class="note tip"><span class="lbl">How the code is written</span>A code label that starts with a file name, such as <code>HashMapPeek.java</code>, is a complete Java file. It compiles with <code>javac --release 21 -Xlint:all</code> without warnings, except where the slide shows the warning or the error on purpose, and the compiler's real output is then shown beside it. The block labelled <b>Output on JDK 25</b> is what that file printed; a label says so when timings or counts vary between runs. <code>Java25.java</code> compiles with <code>--release 25</code>. Every program was also run on JDK 26.</div>
+      <div class="note tip"><span class="lbl">How the code is written</span>A code label that starts with a file name, such as <code>HashMapPeek.java</code>, is a complete Java file. It compiles with <code>javac --release 21 -Xlint:all</code> without warnings, except where the slide shows the warning or the error on purpose, and the compiler's real output is then shown beside it. The block labelled <b>Output on JDK 25</b> is what that file printed; a label says so when timings or counts vary between runs. <code>Java25.java</code> compiles with <code>--release 25</code>. Every program was also run on JDK 26 and JDK 27.0.1.1: the same results, except that on 27 compact object headers are the default, so allocation sizes shrink.</div>
     </div>
   </div>
 </section>
@@ -54138,7 +54138,7 @@ order number 42</code></pre>
           <tr><td>Order and dominance</td><td>Cases are tried top to bottom. A case that can never match because an earlier one covers it is an error, shown below.</td></tr>
           <tr><td><code>null</code></td><td>A switch without <code>case null</code> throws <code>NullPointerException</code> on null, as switches always have.</td></tr>
           <tr><td>Separate compilation</td><td>If a new permitted type arrives in a jar and the switch is not recompiled, it throws <code>MatchException</code> at run time.</td></tr>
-          <tr><td>Since</td><td><code>instanceof</code> patterns <span class="tag a">16</span> · sealed <span class="tag a">17</span> · switch and record patterns <span class="tag a">21</span> · unnamed <code>_</code> <span class="tag a">22</span> · primitive patterns in preview in 25</td></tr>
+          <tr><td>Since</td><td><code>instanceof</code> patterns <span class="tag a">16</span> · sealed <span class="tag a">17</span> · switch and record patterns <span class="tag a">21</span> · unnamed <code>_</code> <span class="tag a">22</span> · primitive patterns in preview in 25 and still in 27</td></tr>
         </tbody>
       </table>
     </div>
@@ -55145,7 +55145,7 @@ bytes allocated per element: ArrayList grown 14.6, presized 4.0, LinkedList 24.0
             <tr><td>0 → 10 → 15 → 22</td><td>A new list shares one empty array and allocates 10 slots on the first <code>add</code>. Each growth is <code>old + old/2</code>.</td></tr>
             <tr><td>grown 14.6</td><td>Each growth copies into a new array and discards the old one. The live list costs 4 to 6 bytes per element; the garbage costs the rest.</td></tr>
             <tr><td>presized 4.0</td><td>One reference per element, 4 bytes with compressed pointers. <code>new ArrayList&lt;&gt;(n)</code> when you know <code>n</code>.</td></tr>
-            <tr><td>LinkedList 24.0</td><td>One node per element: a 12-byte object header and three 4-byte references (item, next, prev).</td></tr>
+            <tr><td>LinkedList 24.0</td><td>One node per element: a 12-byte object header and three 4-byte references (item, next, prev). JDK 27's compact headers make it 8 + 12, which still rounds up to 24.</td></tr>
             <tr><td><code>get(n/2)</code></td><td><code>get(n/2)</code> walks 500,000 nodes per call, from the nearer end, missing the cache at almost every step.</td></tr>
           </tbody>
         </table>
@@ -57788,9 +57788,10 @@ public class Pinning {
 }</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">Output on JDK 21, then on JDK 25 · Pinning.java</div>
+        <div class="codelabel">Output on JDK 21, JDK 25 and JDK 27 · Pinning.java</div>
 <pre><code class="language-plaintext">21: synchronized 1104 ms, ReentrantLock 116 ms
-25: synchronized 127 ms, ReentrantLock 103 ms</code></pre>
+25: synchronized 127 ms, ReentrantLock 103 ms
+27: synchronized 122 ms, ReentrantLock 103 ms</code></pre>
       </div>
     </div>
   </div>
@@ -57798,7 +57799,7 @@ public class Pinning {
   <div class="grid3">
     <div class="note bad"><span class="lbl">Pinning</span>A virtual thread that cannot unmount holds its carrier while it waits. On JDK 21 to 23 that happened inside <code>synchronized</code>: with one carrier, ten 100 ms sleeps ran one after another, for over a second. JDK 24 fixed it (JEP 491), and on 25 they overlap again. Native code and foreign calls still pin. The JFR event <code>jdk.VirtualThreadPinned</code> reports where.</div>
     <div class="note warn"><span class="lbl">Where they do not help</span>CPU-bound work: there are still only as many carriers as cores. Pooling them: they are cheap, so create one per task. Unlimited fan-out: 100,000 threads can open 100,000 connections, so bound the downstream with a <code>Semaphore</code> or a connection pool, as <a data-deck="lld" data-slide="Virtual threads and structured concurrency" href="#lld/81">the LLD slide</a> does.</div>
-    <div class="note tip"><span class="lbl">The companions</span><code>ScopedValue</code> is final in JDK 25 (JEP 506) and replaces most <code>ThreadLocal</code> use. <code>StructuredTaskScope</code> runs subtasks as one unit that fails and cancels together; it is still a preview API in 25 (JEP 505), so this tab's code does not use it.</div>
+    <div class="note tip"><span class="lbl">The companions</span><code>ScopedValue</code> is final in JDK 25 (JEP 506) and replaces most <code>ThreadLocal</code> use. <code>StructuredTaskScope</code> runs subtasks as one unit that fails and cancels together; it is still a preview API in 25 (JEP 505) and in 27 (JEP 533), so this tab's code does not use it.</div>
   </div>
 </section>
 <!-- decks/java/09-concurrent-collections/01-concurrenthashmap-internals.html -->
@@ -58918,11 +58919,11 @@ walk(1,000,000) once warm allocated 32,000,000 bytes for 1,000,000 Points (sink 
 <!-- decks/java/10-the-jvm/06-object-layout-and-memory-cost.html -->
 <section class="slide" data-sec="The JVM" data-title="Object layout and memory cost">
   <h2>Every object pays a header and rounds up to 8 bytes, so a boxed int costs four times an int</h2>
-  <p class="dek">On a 64-bit HotSpot with a heap under 32 GB, an object starts with a 12-byte header: an 8-byte mark word for the hash, locking and GC age, and a 4-byte compressed class pointer. Fields follow, and the total rounds up to a multiple of 8. References are 4 bytes. JDK 25 can shrink the header to 8 bytes with compact object headers (JEP 519), an opt-in product flag. The per-object rows below count allocated bytes; the map line measures heap in use after a full GC.</p>
+  <p class="dek">With JDK 25's defaults on a 64-bit HotSpot with a heap under 32 GB, an object starts with a 12-byte header: an 8-byte mark word for the hash, locking and GC age, and a 4-byte compressed class pointer. Fields follow, and the total rounds up to a multiple of 8. References are 4 bytes. JDK 25 can shrink the header to 8 bytes with compact object headers (JEP 519), an opt-in product flag; JDK 27 makes them the default (JEP 534), and <code>-XX:-UseCompactObjectHeaders</code> brings the 12-byte header back. The per-object rows below count allocated bytes; the map line measures heap in use after a full GC.</p>
 
   <figure>
     <div class="figbox">
-      <svg viewBox="0 0 900 150" role="img" aria-label="Byte layouts at 20 pixels per byte. An Integer with default headers: an 8-byte mark word, a 4-byte class pointer and the 4-byte int value, 16 bytes. A Long with default headers: mark word, class pointer, 4 bytes of padding to align the long, then the 8-byte value, 24 bytes. A Long with compact object headers: one 8-byte header holding both, then the 8-byte value, 16 bytes.">
+      <svg viewBox="0 0 900 150" role="img" aria-label="Byte layouts at 20 pixels per byte. An Integer with JDK 25's default headers: an 8-byte mark word, a 4-byte class pointer and the 4-byte int value, 16 bytes. A Long with those headers: mark word, class pointer, 4 bytes of padding to align the long, then the 8-byte value, 24 bytes. A Long with compact object headers: one 8-byte header holding both, then the 8-byte value, 16 bytes.">
         <g font-size="10" fill="currentColor" font-family="IBM Plex Mono, monospace">
           <text x="20" y="34">Integer</text>
           <rect x="160" y="18" width="160" height="26" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.45"></rect><text x="240" y="35" text-anchor="middle">mark word 8</text>
@@ -58975,9 +58976,17 @@ public class ObjectSize {
         return ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed();
     }
 
+    static String compactHeaders() {                     // the JVM's setting, whichever way it was chosen
+        try {
+            return ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class)
+                    .getVMOption("UseCompactObjectHeaders").getValue();
+        } catch (IllegalArgumentException e) {
+            return "not in this JDK";                      // JDK 23 and earlier
+        }
+    }
+
     public static void main(String[] args) {
-        System.out.println("compact object headers: " + ManagementFactory.getRuntimeMXBean().getInputArguments()
-                .contains("-XX:+UseCompactObjectHeaders"));
+        System.out.println("compact object headers: " + compactHeaders());
         System.out.printf("%-26s %3d bytes%n", "new Object()", each(i -&gt; new Object()));
         System.out.printf("%-26s %3d bytes%n", "Integer (not cached)", each(i -&gt; Integer.valueOf(1_000 + i)));
         System.out.printf("%-26s %3d bytes%n", "Long", each(i -&gt; Long.valueOf(1_000 + i)));
@@ -59005,7 +59014,7 @@ public class ObjectSize {
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="split" style="gap:12px">
         <div class="codewrap">
-          <div class="codelabel">Output on JDK 25 · defaults</div>
+          <div class="codelabel">Output on JDK 25 · defaults; JDK 27 prints the same with -XX:-UseCompactObjectHeaders</div>
 <pre><code class="language-plaintext">compact object headers: false
 new Object()                16 bytes
 Integer (not cached)        16 bytes
@@ -59019,7 +59028,7 @@ String.valueOf(10_000 + i)  48 bytes
 1M int-&gt;int entries kept alive: HashMap 74 bytes each, int[] 4 bytes each (1000000, 1000000)</code></pre>
         </div>
         <div class="codewrap">
-          <div class="codelabel">-XX:+UseCompactObjectHeaders</div>
+          <div class="codelabel">JDK 25 with -XX:+UseCompactObjectHeaders · JDK 27's default, where the map line read 66</div>
 <pre><code class="language-plaintext">compact object headers: true
 new Object()                 8 bytes
 Integer (not cached)        16 bytes
@@ -59604,15 +59613,17 @@ Customer through the same filter: InvalidClassException: filter status: REJECTED
         <tr><td class="num">21 · 2023 · LTS</td><td>Pattern matching for <code>switch</code>, record patterns</td><td>Sequenced collections; <code>Math.clamp</code>; <code>StringBuilder.repeat</code></td><td>Virtual threads; generational ZGC</td></tr>
         <tr><td class="num">22 to 24</td><td>Unnamed variables <code>_</code> (22); Markdown doc comments (23)</td><td>Foreign Function and Memory API (22); Stream Gatherers, Class-File API (24)</td><td>Multi-file source programs (22); ZGC generational only, <code>synchronized</code> no longer pins (24)</td></tr>
         <tr><td class="num">25 · 2025 · LTS</td><td>Compact source files and instance <code>main</code>, module imports, flexible constructor bodies</td><td>Scoped values; key derivation API; <code>java.lang.IO</code></td><td>Compact object headers; generational Shenandoah; AOT method profiling; the 32-bit x86 port removed</td></tr>
-        <tr><td class="num">26, 27</td><td colspan="3">Feature releases, March and September 2026. Every program in this tab was also run on JDK 26, with the same results apart from timings and counts that vary from run to run.</td></tr>
+        <tr><td class="num">26 · 2026</td><td></td><td><code>Comparator.min</code> and <code>max</code>; HTTP/3 in <code>HttpClient</code></td><td>Changing a <code>final</code> field by deep reflection warns (JEP 500); AOT object caching with any GC; the Applet API removed</td></tr>
+        <tr><td class="num">27 · 2026</td><td></td><td>Post-quantum hybrid key exchange for TLS 1.3</td><td>G1 the default in every environment (JEP 523); compact object headers by default (JEP 534); JFR in-process data redaction</td></tr>
+        <tr><td class="num">26, 27</td><td colspan="3">Every program in this tab was also run on JDK 26 and on JDK 27.0.1.1. The results match apart from timings and counts that vary from run to run, the version a program prints, and on 27 the byte counts: compact object headers are on by default, so objects shrink (a <code>Long</code> from 24 bytes to 16).</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="grid3">
-    <div class="note tip"><span class="lbl">The interview version</span>"What changed since 8 that you use?" Name one thing per LTS and why it mattered: <code>var</code> and <code>HttpClient</code> by 11; records, text blocks and sealed types by 17; virtual threads and pattern-matching <code>switch</code> by 21; scoped values and compact headers in 25. Then say which one your last project upgraded to, and what broke.</div>
+    <div class="note tip"><span class="lbl">The interview version</span>"What changed since 8 that you use?" Name one thing per LTS and why it mattered: <code>var</code> and <code>HttpClient</code> by 11; records, text blocks and sealed types by 17; virtual threads and pattern-matching <code>switch</code> by 21; scoped values and compact headers in 25, which 27 turns on by default. Then say which one your last project upgraded to, and what broke.</div>
     <div class="note warn"><span class="lbl">What breaks on upgrade</span>Reflection into JDK internals: 16 and 17 closed them, so old libraries fail with <code>InaccessibleObjectException</code> until updated. Removed modules: <code>javax.xml.bind</code> and friends went in 11. And the class file version: libraries built for a newer JDK will not load on an older one.</div>
-    <div class="note"><span class="lbl">Preview features</span>A feature can preview for several releases before it is final, and needs <code>--enable-preview</code> at compile and run time until then. Structured concurrency is still in preview in 25. This tab uses only final features, and tags each with its release.</div>
+    <div class="note"><span class="lbl">Preview features</span>A feature can preview for several releases before it is final, and needs <code>--enable-preview</code> at compile and run time until then. Structured concurrency is still in preview in 25, and again in 27. This tab uses only final features, and tags each with its release.</div>
   </div>
 </section>
 <!-- decks/java/12-modern-java/02-the-new-syntax-on-one-slide.html -->
@@ -59783,20 +59794,20 @@ windowFixed(3) [[1, 2, 3], [4, 5, 6], [7]]</code></pre>
       </div>
       <div class="tblwrap">
         <table class="tbl" style="min-width:0">
-          <thead><tr><th>Feature</th><th>JEP</th><th>Status in 25</th></tr></thead>
+          <thead><tr><th>Feature</th><th>JEP</th><th>Status in 25</th><th>In 27</th></tr></thead>
           <tbody>
-            <tr><td>Compact source files, instance <code>main</code>, <code>java.lang.IO</code></td><td class="num">512</td><td><span class="tag g">final</span></td></tr>
-            <tr><td>Module import declarations</td><td class="num">511</td><td><span class="tag g">final</span></td></tr>
-            <tr><td>Flexible constructor bodies</td><td class="num">513</td><td><span class="tag g">final</span></td></tr>
-            <tr><td>Scoped values</td><td class="num">506</td><td><span class="tag g">final</span></td></tr>
-            <tr><td>Compact object headers</td><td class="num">519</td><td><span class="tag g">product</span> opt-in flag</td></tr>
-            <tr><td>AOT method profiling, AOT command-line ergonomics</td><td class="num">515, 514</td><td><span class="tag g">final</span></td></tr>
-            <tr><td>Generational Shenandoah</td><td class="num">521</td><td><span class="tag g">product</span></td></tr>
-            <tr><td>Key Derivation Function API</td><td class="num">510</td><td><span class="tag g">final</span></td></tr>
-            <tr><td>Structured concurrency</td><td class="num">505</td><td><span class="tag w">fifth preview</span></td></tr>
-            <tr><td>Primitive types in patterns</td><td class="num">507</td><td><span class="tag w">third preview</span></td></tr>
-            <tr><td>Stable values, PEM encodings</td><td class="num">502, 470</td><td><span class="tag w">preview</span></td></tr>
-            <tr><td>Vector API</td><td class="num">508</td><td><span class="tag w">tenth incubator</span></td></tr>
+            <tr><td>Compact source files, instance <code>main</code>, <code>java.lang.IO</code></td><td class="num">512</td><td><span class="tag g">final</span></td><td>unchanged</td></tr>
+            <tr><td>Module import declarations</td><td class="num">511</td><td><span class="tag g">final</span></td><td>unchanged</td></tr>
+            <tr><td>Flexible constructor bodies</td><td class="num">513</td><td><span class="tag g">final</span></td><td>unchanged</td></tr>
+            <tr><td>Scoped values</td><td class="num">506</td><td><span class="tag g">final</span></td><td>unchanged</td></tr>
+            <tr><td>Compact object headers</td><td class="num">519</td><td><span class="tag g">product</span> opt-in flag</td><td><span class="tag g">default</span> (534)</td></tr>
+            <tr><td>AOT method profiling, AOT command-line ergonomics</td><td class="num">515, 514</td><td><span class="tag g">final</span></td><td>plus AOT object caching with any GC (516, in 26)</td></tr>
+            <tr><td>Generational Shenandoah</td><td class="num">521</td><td><span class="tag g">product</span></td><td>unchanged</td></tr>
+            <tr><td>Key Derivation Function API</td><td class="num">510</td><td><span class="tag g">final</span></td><td>unchanged</td></tr>
+            <tr><td>Structured concurrency</td><td class="num">505</td><td><span class="tag w">fifth preview</span></td><td><span class="tag w">seventh preview</span> (533)</td></tr>
+            <tr><td>Primitive types in patterns</td><td class="num">507</td><td><span class="tag w">third preview</span></td><td><span class="tag w">fifth preview</span> (532)</td></tr>
+            <tr><td>Stable values, PEM encodings</td><td class="num">502, 470</td><td><span class="tag w">preview</span></td><td><span class="tag w">third preview</span>; stable values renamed lazy constants (531, 538)</td></tr>
+            <tr><td>Vector API</td><td class="num">508</td><td><span class="tag w">tenth incubator</span></td><td><span class="tag w">twelfth incubator</span> (537)</td></tr>
           </tbody>
         </table>
       </div>
@@ -60148,7 +60159,7 @@ public class ResourceBugs {
           <thead><tr><th class="num">#</th><th>Bug</th><th>Fix</th></tr></thead>
           <tbody>
             <tr><td class="num">1</td><td><code>close()</code> after the work, skipped by any exception</td><td>try-with-resources, for every <code>AutoCloseable</code></td></tr>
-            <tr><td class="num">2</td><td>A <code>Long</code> accumulator in a loop: 24 bytes per iteration</td><td>A primitive; watch for boxing in generic code and streams</td></tr>
+            <tr><td class="num">2</td><td>A <code>Long</code> accumulator in a loop: 24 bytes per iteration (16 on JDK 27)</td><td>A primitive; watch for boxing in generic code and streams</td></tr>
             <tr><td class="num">3</td><td><code>String.matches</code>, <code>split</code> with a regex, <code>replaceAll</code> in a loop</td><td>A <code>static final Pattern</code>, compiled once</td></tr>
             <tr><td class="num">4</td><td>A static map used as a cache, keyed by request data</td><td>A bounded cache with eviction: Caffeine, or an LRU <code>LinkedHashMap</code></td></tr>
             <tr><td class="num">5</td><td>A listener registered and never removed</td><td>Unregister in <code>close()</code>; return a handle from <code>register</code></td></tr>
@@ -60362,7 +60373,7 @@ public class ResourceBugs {
   </div></article>
 
   <article class="q"><header><i>Q26</i><h3>How does the garbage collector decide what is garbage, and why are heaps generational?</h3></header><div class="qb">
-    <div class="snap"><span class="lbl">30-second answer</span>By tracing, not by counting references. Starting from the GC roots (every thread's locals, static fields, JNI references and held monitors), the collector marks everything reachable and reclaims the rest, including cycles that point only at each other. Most objects die young, so new objects go into a young generation that is collected often and cheaply by copying the few survivors; long-lived ones are promoted to the old generation and collected rarely. G1 is the default collector; ZGC targets sub-millisecond pauses.</div>
+    <div class="snap"><span class="lbl">30-second answer</span>By tracing, not by counting references. Starting from the GC roots (every thread's locals, static fields, JNI references and held monitors), the collector marks everything reachable and reclaims the rest, including cycles that point only at each other. Most objects die young, so new objects go into a young generation that is collected often and cheaply by copying the few survivors; long-lived ones are promoted to the old generation and collected rarely. G1 is the default collector (on JDK 25 a JVM with one CPU or under 1792 MB picks Serial; since JDK 27 it is G1 everywhere); ZGC targets sub-millisecond pauses.</div>
     <p class="deeper"><b>Go deeper:</b> A Java memory leak is an object that is still reachable by mistake: a static map, a listener, a <code>ThreadLocal</code>. Soft references are cleared before any <code>OutOfMemoryError</code>, weak ones at the next collection, and phantom ones drive <code>Cleaner</code>. <code>System.gc()</code> is only a request. <code>finalize</code> is deprecated for removal. Choosing between G1, ZGC and Parallel depends on the latency and throughput goals, and is measured from GC logs.</p>
     <p class="xrefs"><span class="lbl">In this tab</span><a data-deck="cj" data-slide="GC roots and reference types" href="#java/59">GC roots</a><a data-deck="sb" data-slide="Garbage collection" href="#springboot/50">Garbage collection (Boot)</a></p>
   </div></article>
@@ -60380,7 +60391,7 @@ public class ResourceBugs {
 
   <article class="q"><header><i>Q28</i><h3>What has changed in Java since 8 that you actually use?</h3></header><div class="qb">
     <div class="snap"><span class="lbl">30-second answer</span>By 11: <code>var</code>, the <code>List.of</code> factories, <code>HttpClient</code> and the new <code>String</code> helpers. By 17: records, text blocks, switch expressions, <code>instanceof</code> patterns, sealed classes and helpful NullPointerException messages. By 21: virtual threads, pattern matching in <code>switch</code> with record patterns, and sequenced collections. In 25: scoped values, flexible constructor bodies, compact source files and compact object headers. Plus the runtime: G1 by default, container awareness, and JFR included free.</div>
-    <p class="deeper"><b>Go deeper:</b> Say what broke on an upgrade you did: reflection into JDK internals closed in 16 and 17, the Java EE modules removed in 11, libraries built for a newer class file version. Explain the cadence: a feature release every six months and an LTS every two years, with previews behind <code>--enable-preview</code> until they are final. Structured concurrency is still a preview in 25.</p>
+    <p class="deeper"><b>Go deeper:</b> Say what broke on an upgrade you did: reflection into JDK internals closed in 16 and 17, the Java EE modules removed in 11, libraries built for a newer class file version. Explain the cadence: a feature release every six months and an LTS every two years, with previews behind <code>--enable-preview</code> until they are final. Structured concurrency is still a preview in 25, and in 27. JDK 27 also makes compact object headers and G1 the defaults everywhere.</p>
     <p class="xrefs"><span class="lbl">In this tab</span><a data-deck="cj" data-slide="What each LTS changed" href="#java/67">Each LTS</a><a data-deck="cj" data-slide="The new syntax on one slide" href="#java/68">The new syntax</a><a data-deck="cj" data-slide="Java 25 features and their status" href="#java/69">Java 25</a></p>
   </div></article>
 
@@ -61026,7 +61037,7 @@ String label = grade + 1 + " band";                         // Bug 5: "A1 band"<
   <div class="grid3">
     <div class="card lift"><span class="bignum">57</span><p>methods on <code>Stream</code>: 40 instance, 9 static and 8 inherited from <code>BaseStream</code>. Every one is in the index on slide 3, linked to the slide that covers it.</p></div>
     <div class="card lift"><span class="bignum">44</span><p>factory methods on <code>Collectors</code>, from <code>toList</code> to <code>teeing</code>. Slide 4 lists them all, along with the five Gatherers and every <code>Optional</code> method.</p></div>
-    <div class="card lift"><span class="bignum">25</span><p>JDK 25, the current LTS, is the target. JDK 26 ships the identical stream API. Anything added after Java 8 carries a <span class="tag a">since</span> tag.</p></div>
+    <div class="card lift"><span class="bignum">25</span><p>JDK 25, the current LTS, is the target. JDKs 26 and 27 ship the identical stream API. Anything added after Java 8 carries a <span class="tag a">since</span> tag.</p></div>
   </div>
 
   <div class="split">
@@ -63410,7 +63421,7 @@ for (Path p : paths) contents3.add(Files.readString(p));</code></pre>
 
   <article class="q"><header><i>Q27</i><h3>What is new in streams since Java 8?</h3></header><div class="qb">
     <div class="snap"><span class="lbl">30-second answer</span>Java 9 added <code>takeWhile</code>, <code>dropWhile</code>, the three-argument <code>iterate</code>, <code>ofNullable</code>, and <code>Collectors.filtering</code> and <code>flatMapping</code>. Java 10 added the unmodifiable collectors, Java 12 <code>teeing</code>, and Java 16 <code>Stream.toList()</code> and <code>mapMulti</code>. Java 24 made Stream Gatherers final after previews in 22 and 23: custom intermediate operations, with <code>windowFixed</code>, <code>windowSliding</code>, <code>fold</code>, <code>scan</code> and <code>mapConcurrent</code> built in.</div>
-    <p class="deeper"><b>Go deeper:</b> Gatherers are the big one: <code>gather</code> is to intermediate operations what <code>collect</code> is to terminal ones. A gatherer can be stateful, one-to-many and short-circuiting, and optionally parallel. <code>mapConcurrent</code> runs a function on virtual threads with bounded concurrency and keeps encounter order. The most common follow-up is that <code>Stream.toList()</code> returns an unmodifiable list. JDK 25, the current LTS, and JDK 26 left the stream API unchanged.</p>
+    <p class="deeper"><b>Go deeper:</b> Gatherers are the big one: <code>gather</code> is to intermediate operations what <code>collect</code> is to terminal ones. A gatherer can be stateful, one-to-many and short-circuiting, and optionally parallel. <code>mapConcurrent</code> runs a function on virtual threads with bounded concurrency and keeps encounter order. The most common follow-up is that <code>Stream.toList()</code> returns an unmodifiable list. JDK 25 is the current LTS, and JDKs 26 and 27 left the stream API unchanged; 26 added only <code>Comparator.min</code> and <code>max</code>.</p>
     <p class="xrefs"><span class="lbl">In this tab</span><a data-deck="st" data-slide="What changed, version by version" href="#streams/44">Version history</a><a data-deck="st" data-slide="Gatherers: custom intermediate operations" href="#streams/33">Gatherers</a><a data-deck="st" data-slide="The five built-in gatherers" href="#streams/34">Built-in gatherers</a></p>
   </div></article>
 </section>
