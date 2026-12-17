@@ -54,6 +54,7 @@ Document failed validation</code></pre>
             <tr><td><code>validationAction: 'warn'</code></td><td>Invalid writes succeed and are logged</td></tr>
             <tr><td><code>validationLevel: 'strict'</code></td><td>Every insert and update is checked</td></tr>
             <tr><td><code>validationLevel: 'moderate'</code></td><td>Existing invalid documents can still be updated; new and valid ones are checked</td></tr>
+            <tr><td><code>validationLevel: 'constraint'</code> (9.0)</td><td>Every stored document is guaranteed valid. Reached from <code>strict</code> after <code>prepareConstraintValidationLevel: true</code>; refused while any document fails. Then <code>bypassDocumentValidation</code>, <code>'warn'</code> and validator changes are rejected</td></tr>
           </tbody>
         </table>
       </div>
@@ -63,6 +64,6 @@ Document failed validation</code></pre>
   <div class="grid3">
     <div class="note bad"><span class="lbl">Mixed types sort by type</span>The sort put both strings before both dates, regardless of value, because BSON compares values of different types by type first. A field that is sometimes a string and sometimes a date breaks sorting, ranges and indexes at once. That is usually the trace of an old application version or a careless import.</div>
     <div class="note warn"><span class="lbl">1.10 × 3</span>As doubles the line total came out as <code>3.3000000000000003</code>; as <code>Decimal128</code> it is exactly <code>3.30</code>. Store money as <code>Decimal128</code>, or as whole cents in a <code>long</code>, and map it to <code>BigDecimal</code> in Java. MongoDB's <code>$sum</code> compensates for rounding when it adds doubles, but multiplication, division and application code do not.</div>
-    <div class="note tip"><span class="lbl">Say it in the interview</span>"I add a <code>$jsonSchema</code> validator to every collection that matters: required fields, BSON types, enums. During a migration I run it in warn mode, then switch it to error. Flexible schema is for evolving shapes, not for unchecked types." Constraint violations side by side are on <a data-deck="db" data-slide="Constraints as the last line of defence">Constraints</a>.</div>
+    <div class="note tip"><span class="lbl">Say it in the interview</span>"I add a <code>$jsonSchema</code> validator to every collection that matters: required fields, BSON types, enums. During a migration I run it in warn mode, then switch it to error, and on 9.0 to the <code>constraint</code> level once every document passes. Flexible schema is for evolving shapes, not for unchecked types." Constraint violations side by side are on <a data-deck="db" data-slide="Constraints as the last line of defence">Constraints</a>.</div>
   </div>
 </section>

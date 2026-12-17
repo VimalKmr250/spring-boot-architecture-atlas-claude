@@ -65355,7 +65355,7 @@ Document failed validation
 
   <div class="grid3">
     <div class="note bad"><span class="lbl">Index your foreign keys</span>A foreign key does not create an index on the child column. Without one, deleting a customer scans <code>orders</code> to look for children. On Oracle it is worse: deleting a parent row, or changing its key, briefly takes a table-level lock on the child table, which blocks other sessions writing orders. The running example indexes <code>orders.customer_id</code> for both reasons.</div>
-    <div class="note warn"><span class="lbl">MongoDB enforces less</span>Nothing checks that <code>orderId</code> in a payment matches a real order. References are the application's job, or a reason to embed. Schema validation is opt-in per collection, and <code>validationAction: 'warn'</code> only logs, which is useful while migrating old documents.</div>
+    <div class="note warn"><span class="lbl">MongoDB enforces less</span>Nothing checks that <code>orderId</code> in a payment matches a real order. References are the application's job, or a reason to embed. Schema validation is opt-in per collection, and <code>validationAction: 'warn'</code> only logs, which is useful while migrating old documents. MongoDB 9.0 adds <code>validationLevel: 'constraint'</code>: it switches on only when every stored document passes, then refuses <code>bypassDocumentValidation</code>, so the validator becomes a guarantee.</div>
     <div class="note tip"><span class="lbl">Say it in the interview</span>"I validate in the application for good messages, and I keep constraints in the database for correctness, because the application is not the only writer. I name constraints so the error can be mapped, and I treat a unique-key violation as a normal outcome: it is how idempotent inserts work."</div>
   </div>
 </section>
@@ -71459,7 +71459,7 @@ OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY;</code></pre>
 
   <div class="grid3">
     <div class="note bad"><span class="lbl">Stage order is plan order</span>A pipeline that groups first and matches afterwards groups every document in the collection. The optimiser moves some stages, such as a <code>$match</code> that only uses fields from before a <code>$project</code>, but do not rely on it: filter first, and project away large fields early.</div>
-    <div class="note warn"><span class="lbl">Memory</span><code>$group</code> and <code>$sort</code> work in memory up to 100 MB per stage, then spill to disk; <code>allowDiskUse</code> is the default since 6.0. A <code>$group</code> on a high-cardinality key over millions of documents is the usual cause of a slow pipeline.</div>
+    <div class="note warn"><span class="lbl">Memory</span><code>$group</code> and <code>$sort</code> work in memory up to 100 MB per stage, then spill to disk; <code>allowDiskUse</code> is the default since 6.0. A <code>$group</code> on a high-cardinality key over millions of documents is the usual cause of a slow pipeline. Since 9.0 a whole query is also capped, by default at 1 GB or 20% of the server's memory, whichever is greater; past that it fails with <code>ExceededMemoryLimit</code> instead of growing without bound.</div>
     <div class="note tip"><span class="lbl">Say it in the interview</span>"<code>$match</code> is WHERE, <code>$group</code> is GROUP BY, the second <code>$match</code> is HAVING, <code>$sort</code> and <code>$limit</code> are ORDER BY and FETCH. I put <code>$match</code> first so it can use an index, and I check the pipeline with <code>explain</code> like a SQL plan."</div>
   </div>
 </section>
@@ -71589,6 +71589,7 @@ Document failed validation</code></pre>
             <tr><td><code>validationAction: 'warn'</code></td><td>Invalid writes succeed and are logged</td></tr>
             <tr><td><code>validationLevel: 'strict'</code></td><td>Every insert and update is checked</td></tr>
             <tr><td><code>validationLevel: 'moderate'</code></td><td>Existing invalid documents can still be updated; new and valid ones are checked</td></tr>
+            <tr><td><code>validationLevel: 'constraint'</code> (9.0)</td><td>Every stored document is guaranteed valid. Reached from <code>strict</code> after <code>prepareConstraintValidationLevel: true</code>; refused while any document fails. Then <code>bypassDocumentValidation</code>, <code>'warn'</code> and validator changes are rejected</td></tr>
           </tbody>
         </table>
       </div>
@@ -71598,7 +71599,7 @@ Document failed validation</code></pre>
   <div class="grid3">
     <div class="note bad"><span class="lbl">Mixed types sort by type</span>The sort put both strings before both dates, regardless of value, because BSON compares values of different types by type first. A field that is sometimes a string and sometimes a date breaks sorting, ranges and indexes at once. That is usually the trace of an old application version or a careless import.</div>
     <div class="note warn"><span class="lbl">1.10 × 3</span>As doubles the line total came out as <code>3.3000000000000003</code>; as <code>Decimal128</code> it is exactly <code>3.30</code>. Store money as <code>Decimal128</code>, or as whole cents in a <code>long</code>, and map it to <code>BigDecimal</code> in Java. MongoDB's <code>$sum</code> compensates for rounding when it adds doubles, but multiplication, division and application code do not.</div>
-    <div class="note tip"><span class="lbl">Say it in the interview</span>"I add a <code>$jsonSchema</code> validator to every collection that matters: required fields, BSON types, enums. During a migration I run it in warn mode, then switch it to error. Flexible schema is for evolving shapes, not for unchecked types." Constraint violations side by side are on <a data-deck="db" data-slide="Constraints as the last line of defence" href="#databases/10">Constraints</a>.</div>
+    <div class="note tip"><span class="lbl">Say it in the interview</span>"I add a <code>$jsonSchema</code> validator to every collection that matters: required fields, BSON types, enums. During a migration I run it in warn mode, then switch it to error, and on 9.0 to the <code>constraint</code> level once every document passes. Flexible schema is for evolving shapes, not for unchecked types." Constraint violations side by side are on <a data-deck="db" data-slide="Constraints as the last line of defence" href="#databases/10">Constraints</a>.</div>
   </div>
 </section>
 <!-- decks/databases/10-mongodb-modelling/01-embed-or-reference.html -->
@@ -72352,7 +72353,7 @@ withTransaction committed after 1 attempt(s); balances 350.00 / 390.00</code></p
 
   <div class="grid3">
     <div class="note bad"><span class="lbl">Not like SQL locking</span>Transaction B did not wait for A to commit; it failed at once with <code>WriteConflict</code>. Code written for a relational database, which expects to block and then proceed, sees an exception instead. Always use the driver's <code>withTransaction</code> or an equivalent retry loop.</div>
-    <div class="note warn"><span class="lbl">Limits and costs</span>Transactions are limited to 60 seconds by default (<code>transactionLifetimeLimitSeconds</code>). They hold resources on the server while open and add commit latency, especially across shards. Keep them short, touch few documents, and do not call other services inside them.</div>
+    <div class="note warn"><span class="lbl">Limits and costs</span>Transactions are limited to 60 seconds by default (<code>transactionLifetimeLimitSeconds</code>). They hold resources on the server while open and add commit latency, especially across shards. Keep them short, touch few documents, and do not call other services inside them. Since 9.0 the server also caps open transactions at 10,000 (<code>maxConcurrentMultiDocumentTransactions</code>); beyond that a new one fails with <code>TooManyOpenTransactions</code>.</div>
     <div class="note tip"><span class="lbl">Say it in the interview</span>"MongoDB transactions give snapshot isolation across documents, with optimistic conflicts: a TransientTransactionError means retry the whole transaction. I prefer a model where one document holds the invariant, and use transactions for the rare cross-document case such as a transfer." Spring's <code>@Transactional</code> works with MongoDB through <code>MongoTransactionManager</code>.</div>
   </div>
 </section>

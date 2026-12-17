@@ -69,7 +69,7 @@ OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY;</code></pre>
 
   <div class="grid3">
     <div class="note bad"><span class="lbl">Stage order is plan order</span>A pipeline that groups first and matches afterwards groups every document in the collection. The optimiser moves some stages, such as a <code>$match</code> that only uses fields from before a <code>$project</code>, but do not rely on it: filter first, and project away large fields early.</div>
-    <div class="note warn"><span class="lbl">Memory</span><code>$group</code> and <code>$sort</code> work in memory up to 100 MB per stage, then spill to disk; <code>allowDiskUse</code> is the default since 6.0. A <code>$group</code> on a high-cardinality key over millions of documents is the usual cause of a slow pipeline.</div>
+    <div class="note warn"><span class="lbl">Memory</span><code>$group</code> and <code>$sort</code> work in memory up to 100 MB per stage, then spill to disk; <code>allowDiskUse</code> is the default since 6.0. A <code>$group</code> on a high-cardinality key over millions of documents is the usual cause of a slow pipeline. Since 9.0 a whole query is also capped, by default at 1 GB or 20% of the server's memory, whichever is greater; past that it fails with <code>ExceededMemoryLimit</code> instead of growing without bound.</div>
     <div class="note tip"><span class="lbl">Say it in the interview</span>"<code>$match</code> is WHERE, <code>$group</code> is GROUP BY, the second <code>$match</code> is HAVING, <code>$sort</code> and <code>$limit</code> are ORDER BY and FETCH. I put <code>$match</code> first so it can use an index, and I check the pipeline with <code>explain</code> like a SQL plan."</div>
   </div>
 </section>
