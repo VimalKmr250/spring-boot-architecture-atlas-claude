@@ -79,7 +79,10 @@ public class InventoryMcpTools {
         name: acme-inventory
         version: 1.4.0
         protocol: streamable          # the default; endpoint /mcp
-                                      # modern = the 2026-07-28 revision</code></pre>
+                                      # modern = the 2026-07-28 revision
+        streamable-http:              # session limits, new in 2.1.1
+          session-idle-timeout: 30m   # the default; evicts idle sessions
+          max-sessions: 10000         # the default; more get HTTP 503</code></pre>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
@@ -122,7 +125,7 @@ class StockAssistant {
               protocol: modern        # only if the server speaks 2026-07-28</code></pre>
       </div>
       <div class="note"><span class="lbl">The 2026-07-28 revision</span>The new revision has no sessions. Every request stands alone, and a client discovers a server with <code>server/discover</code>, so modern servers scale like stateless HTTP services. It also deprecates Roots, Sampling, Logging and Dynamic Client Registration. Do not build new features on them. Spring AI speaks both revisions, chosen per server and per connection.</div>
-      <div class="note warn"><span class="lbl">An MCP server is a trust decision</span>Its tool descriptions go into your prompt and its results go into your context: a malicious or compromised server can inject instructions. Connect only to servers you operate or vet, secure them with OAuth 2.0 or API keys, filter which tools you expose with an <code>McpToolFilter</code> bean, and apply the same least-privilege rules as local tools.</div>
+      <div class="note warn"><span class="lbl">An MCP server is a trust decision</span>Its tool descriptions go into your prompt and its results go into your context: a malicious or compromised server can inject instructions. Connect only to servers you operate or vet, secure them with OAuth 2.0 or API keys, filter which tools you expose with an <code>McpToolFilter</code> bean, and apply the same least-privilege rules as local tools. Run Spring AI 2.1.1 or later on servers: it fixes two MCP server CVEs, an unbounded request body in the WebMVC transport and missing session limits.</div>
     </div>
   </div>
 </section>

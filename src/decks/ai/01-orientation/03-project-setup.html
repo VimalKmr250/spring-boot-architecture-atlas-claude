@@ -8,12 +8,12 @@
 <pre><code class="language-xml">&lt;parent&gt;
   &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
   &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
-  &lt;version&gt;4.2.0&lt;/version&gt;
+  &lt;version&gt;4.2.1&lt;/version&gt;
 &lt;/parent&gt;
 
 &lt;properties&gt;
   &lt;java.version&gt;21&lt;/java.version&gt;
-  &lt;spring-ai.version&gt;2.1.0&lt;/spring-ai.version&gt;
+  &lt;spring-ai.version&gt;2.1.1&lt;/spring-ai.version&gt;
 &lt;/properties&gt;
 
 &lt;dependencyManagement&gt;
@@ -56,7 +56,7 @@
     openai:
       api-key: ${OPENAI_API_KEY}   # from the environment, never the repo
       chat:
-        model: gpt-5-mini
+        model: gpt-5.4-mini   # the 2.1.1 default; OpenAI retired gpt-5-mini
       embedding:
         model: text-embedding-3-small</code></pre>
       </div>
@@ -89,7 +89,7 @@
 
   <div class="grid3">
     <div class="card"><h4>Why <code>spring.ai.model.chat</code></h4><p>Each provider's auto-configuration creates its <code>ChatModel</code> when that property is missing. With two starters you would get two <code>ChatModel</code> beans, and the auto-configured <code>ChatClient.Builder</code> needs exactly one. Naming the provider keeps one.</p></div>
-    <div class="card"><h4>Gradle</h4><p><code>implementation(platform("org.springframework.ai:spring-ai-bom:2.1.0"))</code> then <code>implementation("org.springframework.ai:spring-ai-starter-model-openai")</code>. The BOM keeps every module on the same version.</p></div>
+    <div class="card"><h4>Gradle</h4><p><code>implementation(platform("org.springframework.ai:spring-ai-bom:2.1.1"))</code> then <code>implementation("org.springframework.ai:spring-ai-starter-model-openai")</code>. The BOM keeps every module on the same version.</p></div>
     <div class="card"><h4><span class="tag w">1.x</span> property names</h4><p>Spring AI 1.x put model options under an extra segment: <code>spring.ai.openai.chat.options.model</code>. In 2.0 it is <code>spring.ai.openai.chat.model</code>. The old keys still bind in 2.0 but are deprecated, so the IDE flags them; move to the flat form before they are removed.</p></div>
   </div>
 </section>
