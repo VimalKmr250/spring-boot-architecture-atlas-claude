@@ -4,7 +4,7 @@
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">What spring-boot-starter-data-jpa 4.2.0 actually contains</div>
+      <div class="codelabel">What spring-boot-starter-data-jpa 4.2.1 actually contains</div>
 <pre><code class="language-xml">&lt;dependencies&gt;
   &lt;dependency&gt;spring-boot-starter&lt;/dependency&gt;          &lt;!-- core + logging + yaml --&gt;
   &lt;dependency&gt;spring-boot-starter-jdbc&lt;/dependency&gt;      &lt;!-- HikariCP + JdbcTemplate --&gt;
@@ -17,7 +17,7 @@
 <pre><code class="language-xml">&lt;parent&gt;
   &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
   &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
-  &lt;version&gt;4.2.0&lt;/version&gt;
+  &lt;version&gt;4.2.1&lt;/version&gt;
 &lt;/parent&gt;
 &lt;!-- now: no &lt;version&gt; on any managed dependency, ever.
      Boot has tested this exact combination of ~200 library versions
@@ -25,13 +25,14 @@
      three others it was holding hands with. --&gt;</code></pre>
       <div class="codelabel" style="margin-top:10px">The same thing in Gradle — what the rest of this atlas assumes</div>
 <pre><code class="language-java">plugins {
-    id("org.springframework.boot") version "4.2.0"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"  // applies the BOM
 }
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webmvc")  // no version
 }
-ext["tomcat.version"] = "11.0.30"   // the ONLY safe way to move one library (4.2.0 ships 11.0.27)</code></pre>
+ext["tomcat.version"] = "11.0.30"   // the ONLY safe way to move one library: how a 4.2.0 app
+                                    // took Tomcat 11.0.30 early (4.2.0 shipped 11.0.27; 4.2.1 ships 11.0.30)</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="card accent">

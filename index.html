@@ -3641,7 +3641,7 @@ Rel(app, gw, "Authorises", "HTTPS, in the checkout path")
   <p class="lede">Eight topics, in the order they build on each other: how Boot is put together, what happens between <code>main()</code> and your first request, the starters an enterprise actually pulls in, and three annotation catalogues — core, JPA and security — covering the ones you meet in real code, each with the failure it causes when used wrongly.</p>
 
   <div class="grid3">
-    <div class="card lift"><span class="bignum">4.2</span><p>Code targets Spring Boot 4.2 (November 2026) — Framework 7.1, Spring Security 7.2, Hibernate 7, Jackson 3, Java 17 or later.</p></div>
+    <div class="card lift"><span class="bignum">4.2</span><p>Code targets Spring Boot 4.2 (November 2026) — Framework 7.1, Spring Security 7.2, Hibernate 7, Jackson 3, Java 17 or later. Use the latest patch: 4.2.1 (17 December 2026) fixes four CVEs.</p></div>
     <div class="card lift"><span class="bignum">3.x</span><p>Boxes marked <span class="tag w">3.x</span> say what is different if you are still on Spring Boot 3.5, whose free support ended on 30 June 2026.</p></div>
     <div class="card lift"><span class="bignum">56</span><p>slides. Same e-commerce order domain as the architecture deck, so the examples line up.</p></div>
   </div>
@@ -4165,7 +4165,7 @@ spring.lifecycle.timeout-per-shutdown-phase: 30s   # also the default; raise it 
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">What spring-boot-starter-data-jpa 4.2.0 actually contains</div>
+      <div class="codelabel">What spring-boot-starter-data-jpa 4.2.1 actually contains</div>
 <pre><code class="language-xml">&lt;dependencies&gt;
   &lt;dependency&gt;spring-boot-starter&lt;/dependency&gt;          &lt;!-- core + logging + yaml --&gt;
   &lt;dependency&gt;spring-boot-starter-jdbc&lt;/dependency&gt;      &lt;!-- HikariCP + JdbcTemplate --&gt;
@@ -4178,7 +4178,7 @@ spring.lifecycle.timeout-per-shutdown-phase: 30s   # also the default; raise it 
 <pre><code class="language-xml">&lt;parent&gt;
   &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
   &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
-  &lt;version&gt;4.2.0&lt;/version&gt;
+  &lt;version&gt;4.2.1&lt;/version&gt;
 &lt;/parent&gt;
 &lt;!-- now: no &lt;version&gt; on any managed dependency, ever.
      Boot has tested this exact combination of ~200 library versions
@@ -4186,13 +4186,14 @@ spring.lifecycle.timeout-per-shutdown-phase: 30s   # also the default; raise it 
      three others it was holding hands with. --&gt;</code></pre>
       <div class="codelabel" style="margin-top:10px">The same thing in Gradle — what the rest of this atlas assumes</div>
 <pre><code class="language-java">plugins {
-    id("org.springframework.boot") version "4.2.0"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"  // applies the BOM
 }
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webmvc")  // no version
 }
-ext["tomcat.version"] = "11.0.30"   // the ONLY safe way to move one library (4.2.0 ships 11.0.27)</code></pre>
+ext["tomcat.version"] = "11.0.30"   // the ONLY safe way to move one library: how a 4.2.0 app
+                                    // took Tomcat 11.0.30 early (4.2.0 shipped 11.0.27; 4.2.1 ships 11.0.30)</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="card accent">
@@ -9184,7 +9185,7 @@ kafka-consumer-groups.sh --bootstrap-server $B --group projection-order-history 
   <p class="lede">This tab teaches you to add large language models to an enterprise Spring Boot application with the same habits you use everywhere else: an injected client, typed results, configuration properties, tests and metrics. It starts with what an LLM actually does, works through the Spring AI API, prompts, structured output, memory and tools, then grounds the model in your own data with embeddings, vector stores and RAG. It ends with fine-tuning, agents, nine use cases, production concerns and the interview.</p>
 
   <div class="grid3">
-    <div class="card lift"><span class="bignum">2.1</span><p>Spring AI 2.1.0 on Spring Boot 4.2 and Java 21. Boxes tagged <span class="tag w">2.0</span> mark what changed since Spring AI 2.0, and <span class="tag w">1.x</span> what is different in 1.0/1.1, because many codebases have not upgraded yet.</p></div>
+    <div class="card lift"><span class="bignum">2.1</span><p>Spring AI 2.1 (patch 2.1.1) on Spring Boot 4.2 (patch 4.2.1) and Java 21. Boxes tagged <span class="tag w">2.0</span> mark what changed since Spring AI 2.0, and <span class="tag w">1.x</span> what is different in 1.0/1.1, because many codebases have not upgraded yet.</p></div>
     <div class="card lift"><span class="bignum">9</span><p>use cases with code: five common ones (support chatbot, summarisation, semantic search, code assistant, sentiment) and four that enterprises build for themselves (knowledge assistant, report generation, compliance checking, recommendations).</p></div>
     <div class="card lift"><span class="bignum">24</span><p>interview questions, each with a 30-second answer and a "go deeper" paragraph, linked back to the slides that cover the topic.</p></div>
   </div>
@@ -9215,7 +9216,7 @@ kafka-consumer-groups.sh --bootstrap-server $B --group projection-order-history 
           <li>Preparing for an interview? Each slide ends with a callout you can say out loud; the questions section links back here.</li>
         </ul>
       </div>
-      <div class="note tip"><span class="lbl">How the code is written</span>A code label that starts with a file name, such as <code>SupportController.java</code>, is a complete file. Every one compiles against Spring AI 2.1.0 and Spring Boot 4.2.0 with <code>javac --release 21 -Xlint:all</code>, without warnings. Every <code>spring.ai.*</code> property on a slide is checked against the configuration metadata in the 2.1.0 jars. Blocks labelled with "verified" or "Spring AI 2.1.0 output" show what the code actually did, run against a stub model. Model replies are labelled <b>Sample response</b>: the same prompt gives different words on every run, so they show the shape, not exact output.</div>
+      <div class="note tip"><span class="lbl">How the code is written</span>A code label that starts with a file name, such as <code>SupportController.java</code>, is a complete file. Every one compiles against Spring AI 2.1.1 and Spring Boot 4.2.1 with <code>javac --release 21 -Xlint:all</code>, without warnings. Every <code>spring.ai.*</code> property on a slide is checked against the configuration metadata in the 2.1.1 jars. Blocks labelled with "verified" or "Spring AI 2.1.0 output" show what the code actually did, run against a stub model. Model replies are labelled <b>Sample response</b>: the same prompt gives different words on every run, so they show the shape, not exact output.</div>
     </div>
   </div>
 </section>
@@ -9304,12 +9305,12 @@ kafka-consumer-groups.sh --bootstrap-server $B --group projection-order-history 
 <pre><code class="language-xml">&lt;parent&gt;
   &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
   &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
-  &lt;version&gt;4.2.0&lt;/version&gt;
+  &lt;version&gt;4.2.1&lt;/version&gt;
 &lt;/parent&gt;
 
 &lt;properties&gt;
   &lt;java.version&gt;21&lt;/java.version&gt;
-  &lt;spring-ai.version&gt;2.1.0&lt;/spring-ai.version&gt;
+  &lt;spring-ai.version&gt;2.1.1&lt;/spring-ai.version&gt;
 &lt;/properties&gt;
 
 &lt;dependencyManagement&gt;
@@ -9352,7 +9353,7 @@ kafka-consumer-groups.sh --bootstrap-server $B --group projection-order-history 
     openai:
       api-key: ${OPENAI_API_KEY}   # from the environment, never the repo
       chat:
-        model: gpt-5-mini
+        model: gpt-5.4-mini   # the 2.1.1 default; OpenAI retired gpt-5-mini
       embedding:
         model: text-embedding-3-small</code></pre>
       </div>
@@ -9385,7 +9386,7 @@ kafka-consumer-groups.sh --bootstrap-server $B --group projection-order-history 
 
   <div class="grid3">
     <div class="card"><h4>Why <code>spring.ai.model.chat</code></h4><p>Each provider's auto-configuration creates its <code>ChatModel</code> when that property is missing. With two starters you would get two <code>ChatModel</code> beans, and the auto-configured <code>ChatClient.Builder</code> needs exactly one. Naming the provider keeps one.</p></div>
-    <div class="card"><h4>Gradle</h4><p><code>implementation(platform("org.springframework.ai:spring-ai-bom:2.1.0"))</code> then <code>implementation("org.springframework.ai:spring-ai-starter-model-openai")</code>. The BOM keeps every module on the same version.</p></div>
+    <div class="card"><h4>Gradle</h4><p><code>implementation(platform("org.springframework.ai:spring-ai-bom:2.1.1"))</code> then <code>implementation("org.springframework.ai:spring-ai-starter-model-openai")</code>. The BOM keeps every module on the same version.</p></div>
     <div class="card"><h4><span class="tag w">1.x</span> property names</h4><p>Spring AI 1.x put model options under an extra segment: <code>spring.ai.openai.chat.options.model</code>. In 2.0 it is <code>spring.ai.openai.chat.model</code>. The old keys still bind in 2.0 but are deprecated, so the IDE flags them; move to the flat form before they are removed.</p></div>
   </div>
 </section>
@@ -9529,12 +9530,12 @@ the same traffic on a model priced 12× higher ≈ $54k / month</code></pre>
         .content();</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">OpenAI reasoning model (gpt-5-mini, this tab's default) · excerpt</div>
+        <div class="codelabel">OpenAI reasoning model (gpt-5.4-mini, this tab's default) · excerpt</div>
 <pre><code class="language-java">        .options(OpenAiChatOptions.builder()
-                .reasoningEffort("minimal")       // instead of temperature
+                .reasoningEffort("none")          // the lowest; gpt-5-mini's was "minimal"
                 .maxCompletionTokens(400))        // counts hidden reasoning tokens too</code></pre>
       </div>
-      <div class="note warn"><span class="lbl">Reasoning models are different</span>Models that "think" before answering reject a custom <code>temperature</code> or <code>topP</code>: OpenAI's gpt-5 and o-series families, and Anthropic's current Opus and Sonnet models, which use an effort setting instead. Spring AI 2.1 deprecates <code>spring.ai.anthropic.chat.temperature</code>, <code>top-p</code> and <code>top-k</code> outright; the metadata gives the reason as "Anthropic API 2026-10-21 rejects sampling options". OpenAI's reasoning models also expect <code>max_completion_tokens</code>, which Spring AI sends from <code>maxCompletionTokens</code>; the portable <code>maxTokens</code> is sent as <code>max_tokens</code>. Portable options are the intersection of what providers support, so check the model card before relying on them.</div>
+      <div class="note warn"><span class="lbl">Reasoning models are different</span>Models that "think" before answering reject a custom <code>temperature</code> or <code>topP</code>: OpenAI's gpt-5 and o-series families (GPT-5.2 and GPT-5.4 accept them only with reasoning effort <code>none</code>), and Anthropic's current Opus and Sonnet models, which use an effort setting instead. Spring AI 2.1 deprecates <code>spring.ai.anthropic.chat.temperature</code>, <code>top-p</code> and <code>top-k</code> outright; the metadata gives the reason as "Anthropic API 2026-10-21 rejects sampling options". OpenAI's reasoning models also expect <code>max_completion_tokens</code>, which Spring AI sends from <code>maxCompletionTokens</code>; the portable <code>maxTokens</code> is sent as <code>max_tokens</code>. Portable options are the intersection of what providers support, so check the model card before relying on them.</div>
       <div class="note"><span class="lbl">Temperature 0 is not deterministic</span>It makes the most likely token win, but batching and floating-point effects on the provider's GPUs still change outputs now and then. Never write a test that expects an exact string from a real model. Use structured output and assertions on fields instead.</div>
     </div>
   </div>
@@ -9625,7 +9626,7 @@ String reply = chatClient.prompt()
       <thead><tr><th>Tier</th><th>Examples (2026)</th><th>Good for</th><th>Watch out for</th></tr></thead>
       <tbody>
         <tr><td>Frontier, hosted</td><td>Claude Opus and Sonnet, OpenAI GPT-5 family, Gemini Pro</td><td>Hard reasoning, long documents, agents with many tools, code</td><td>Cost per call, latency of several seconds, rate limits</td></tr>
-        <tr><td>Small, hosted</td><td>Claude Haiku, gpt-5-mini, Gemini Flash</td><td>Classification, extraction, routing, summaries, most chat</td><td>Weaker on multi-step reasoning; test before you assume</td></tr>
+        <tr><td>Small, hosted</td><td>Claude Haiku, gpt-5.4-mini, Gemini Flash</td><td>Classification, extraction, routing, summaries, most chat</td><td>Weaker on multi-step reasoning; test before you assume</td></tr>
         <tr><td>Open weights, self-hosted</td><td>Llama, Qwen, Mistral, Gemma on Ollama or vLLM</td><td>Data that must not leave your network, fixed-cost high volume, offline</td><td>You run the GPUs, scaling, upgrades and safety filtering</td></tr>
         <tr><td>Through a cloud platform</td><td>Amazon Bedrock, Azure OpenAI / Foundry, Vertex AI</td><td>Existing cloud contract, data residency, private networking, IAM</td><td>Model versions lag direct APIs; quotas per region</td></tr>
         <tr><td>Embedding models</td><td>text-embedding-3, Titan, nomic-embed-text, mxbai</td><td>Search, RAG, clustering, deduplication</td><td>Changing model means re-embedding everything</td></tr>
@@ -10115,7 +10116,7 @@ class ContractReviewService {
     openai:
       api-key: ${OPENAI_API_KEY}
       chat:
-        model: gpt-5-mini
+        model: gpt-5.4-mini
     anthropic:
       api-key: ${ANTHROPIC_API_KEY}
       chat:
@@ -12261,7 +12262,10 @@ public class InventoryMcpTools {
         name: acme-inventory
         version: 1.4.0
         protocol: streamable          # the default; endpoint /mcp
-                                      # modern = the 2026-07-28 revision</code></pre>
+                                      # modern = the 2026-07-28 revision
+        streamable-http:              # session limits, new in 2.1.1
+          session-idle-timeout: 30m   # the default; evicts idle sessions
+          max-sessions: 10000         # the default; more get HTTP 503</code></pre>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
@@ -12304,7 +12308,7 @@ class StockAssistant {
               protocol: modern        # only if the server speaks 2026-07-28</code></pre>
       </div>
       <div class="note"><span class="lbl">The 2026-07-28 revision</span>The new revision has no sessions. Every request stands alone, and a client discovers a server with <code>server/discover</code>, so modern servers scale like stateless HTTP services. It also deprecates Roots, Sampling, Logging and Dynamic Client Registration. Do not build new features on them. Spring AI speaks both revisions, chosen per server and per connection.</div>
-      <div class="note warn"><span class="lbl">An MCP server is a trust decision</span>Its tool descriptions go into your prompt and its results go into your context: a malicious or compromised server can inject instructions. Connect only to servers you operate or vet, secure them with OAuth 2.0 or API keys, filter which tools you expose with an <code>McpToolFilter</code> bean, and apply the same least-privilege rules as local tools.</div>
+      <div class="note warn"><span class="lbl">An MCP server is a trust decision</span>Its tool descriptions go into your prompt and its results go into your context: a malicious or compromised server can inject instructions. Connect only to servers you operate or vet, secure them with OAuth 2.0 or API keys, filter which tools you expose with an <code>McpToolFilter</code> bean, and apply the same least-privilege rules as local tools. Run Spring AI 2.1.1 or later on servers: it fixes two MCP server CVEs, an unbounded request body in the WebMVC transport and missing session limits.</div>
     </div>
   </div>
 </section>
@@ -12896,7 +12900,7 @@ class SecureDocumentSearch {
       <tbody>
         <tr><td>PgVector</td><td>You run PostgreSQL; want transactions, joins and one backup story</td><td>Index memory at very large scale; tune HNSW and filters</td></tr>
         <tr><td>Elasticsearch / OpenSearch</td><td>You already have a search cluster; need keyword + vector (hybrid) search and rich filters</td><td>Cluster operations; licence and version differences</td></tr>
-        <tr><td>Redis</td><td>Low latency, moderate size, and Redis is already in your stack (also semantic caching)</td><td>Memory cost; persistence settings</td></tr>
+        <tr><td>Redis</td><td>Low latency, moderate size, and Redis is already in your stack (also semantic caching)</td><td>Memory cost; persistence settings; from 2.1.1 <code>searchByText</code> escapes filter values itself</td></tr>
         <tr><td>MongoDB Atlas</td><td>Your documents already live in MongoDB</td><td>Atlas-only vector search</td></tr>
         <tr><td>Qdrant · Milvus · Weaviate</td><td>Dedicated engine: hundreds of millions of vectors, high QPS, advanced filtering</td><td>Another system to run, secure and back up</td></tr>
         <tr><td>Pinecone</td><td>Fully managed, no operations</td><td>Data leaves your network; per-usage pricing</td></tr>
@@ -13067,7 +13071,7 @@ metadata on every chunk: source, tenant            (copied from the page)
           <tbody>
             <tr><td><code>TikaDocumentReader</code></td><td><code>spring-ai-tika-document-reader</code></td><td>Almost any office format: PDF, DOCX, PPTX, HTML</td></tr>
             <tr><td><code>PagePdfDocumentReader</code></td><td><code>spring-ai-pdf-document-reader</code></td><td>PDFs, one document per page, page numbers in metadata for citations</td></tr>
-            <tr><td><code>MarkdownDocumentReader</code></td><td><code>spring-ai-markdown-document-reader</code></td><td>Docs-as-code, wikis exported to Markdown</td></tr>
+            <tr><td><code>MarkdownDocumentReader</code></td><td><code>spring-ai-markdown-document-reader</code></td><td>Docs-as-code, wikis exported to Markdown. From 2.1.1 a <code>String</code> location is one file: resolve a pattern yourself and pass a <code>List&lt;Resource&gt;</code></td></tr>
             <tr><td><code>JsonReader</code>, <code>TextReader</code></td><td>core</td><td>Exports from your own systems</td></tr>
           </tbody>
         </table>
@@ -15560,9 +15564,9 @@ spring:
 └─ ChatClient call                                       2.81 s
    ├─ advisor SessionMemoryAdvisor                       0.01 s
    ├─ advisor QuestionAnswerAdvisor  (vector search)     0.09 s
-   ├─ chat gpt-5-mini   in 2,912  out 41  (tool call)    1.10 s
+   ├─ chat gpt-5.4-mini in 2,912  out 41  (tool call)    1.10 s
    ├─ execute_tool orderStatus                           0.12 s
-   └─ chat gpt-5-mini   in 3,006  out 63                 1.43 s</code></pre>
+   └─ chat gpt-5.4-mini in 3,006  out 63                 1.43 s</code></pre>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
@@ -15834,7 +15838,7 @@ class ResilientAnswerService {
 
   <div class="grid3">
     <div class="card"><h4>Data handling with providers</h4><p>Use enterprise terms with no training on your data and a defined retention period; choose the region; prefer a cloud platform or self-hosted model where data must not leave your boundary.</p></div>
-    <div class="card"><h4>Secrets and patches</h4><p>API keys from a vault, injected as environment variables or Spring Cloud config, rotated, scoped per environment. Never in <code>application.yml</code> in the repository, and never in a prompt. Patch the framework too: Spring AI 2.1.0 and 2.0.3, both released on 20 November 2026, fixed 13 published vulnerabilities. Watch spring.io/security and keep the BOM current.</p></div>
+    <div class="card"><h4>Secrets and patches</h4><p>API keys from a vault, injected as environment variables or Spring Cloud config, rotated, scoped per environment. Never in <code>application.yml</code> in the repository, and never in a prompt. Patch the framework too: Spring AI 2.1.0 and 2.0.3, both released on 20 November 2026, fixed 13 published vulnerabilities, and 2.1.1 and 2.0.4 (18 December) fixed three more. Watch spring.io/security and keep the BOM current.</p></div>
     <div class="note tip"><span class="lbl">Say it in the interview</span>"I treat the model as an untrusted component: everything it reads may be hostile and everything it writes is unvalidated input. Identity, authorisation and limits live in code around it, and I can walk the OWASP LLM list control by control."</div>
   </div>
 </section>
@@ -16246,7 +16250,7 @@ server:
 
   <article class="q"><header><i>Q17</i><h3>What is MCP, and when would you use it?</h3></header><div class="qb">
     <div class="snap"><span class="lbl">30-second answer</span>The Model Context Protocol standardises how AI applications discover and call tools, read resources and fetch prompts from separate servers. I use it when tools belong to another team or should be shared by several AI clients: the inventory team runs one MCP server, and Spring AI apps, IDE assistants and chat clients all use it. In Spring AI, <code>@McpTool</code> methods make a server, and the MCP client starter turns remote tools into <code>ToolCallback</code>s.</div>
-    <p class="deeper"><b>Go deeper:</b> Spring AI 2.1 ships the MCP Java SDK 2.2.0, with Streamable HTTP as the default transport and stdio for local processes; <code>protocol: modern</code> opts in to the session-less 2026-07-28 revision of the spec. An MCP server is a trust decision: its descriptions enter your prompt and its results your context. Secure servers with OAuth 2.0, connect only to vetted ones, filter exposed tools, and use tool search when many servers add up to hundreds of tools.</p>
+    <p class="deeper"><b>Go deeper:</b> Spring AI 2.1.1 ships the MCP Java SDK 2.2.1, with Streamable HTTP as the default transport and stdio for local processes; <code>protocol: modern</code> opts in to the session-less 2026-07-28 revision of the spec. An MCP server is a trust decision: its descriptions enter your prompt and its results your context. Secure servers with OAuth 2.0, connect only to vetted ones, filter exposed tools, and use tool search when many servers add up to hundreds of tools.</p>
     <p class="xrefs"><span class="lbl">In this tab</span><a data-deck="ai" data-slide="MCP: tools as a protocol" href="#ai/43">MCP</a><a data-deck="ai" data-slide="Many tools and tool search" href="#ai/41">Tool search</a></p>
   </div></article>
 
@@ -16472,7 +16476,7 @@ server:
   <div class="grid3">
     <div class="card"><h4>Order of work</h4><p>Boot 4 and Jackson 3 first; then dependencies and module names; then compile errors (options, tools, MCP packages); then behaviour changes (memory ids, tool attachment, retries); then the JDBC schema migration.</p></div>
     <div class="card"><h4>Behaviour, not just compilation</h4><p>Code that compiles can still behave differently: tools no longer run from <code>ChatModel</code>, unattached tools are not found, retries and timeouts come from a different layer. The stub-model unit tests and the evaluation set are what prove equivalence.</p></div>
-    <div class="card"><h4>Source</h4><p>Spring AI reference documentation, "Upgrade notes", and the Spring AI 2.0.0 GA announcement (June 2026). The latest 2.0 patch is 2.0.3, released with 2.1.0 on 20 November 2026; the next slide covers 2.0 → 2.1.</p></div>
+    <div class="card"><h4>Source</h4><p>Spring AI reference documentation, "Upgrade notes", and the Spring AI 2.0.0 GA announcement (June 2026). The latest 2.0 patch is 2.0.4, released with 2.1.1 on 18 December 2026; the next slide covers 2.0 → 2.1.</p></div>
   </div>
 </section>
 <!-- decks/ai/18-wrap-up/05-spring-ai-2-0-to-2-1-migration.html -->
@@ -16484,13 +16488,13 @@ server:
     <table class="tbl">
       <thead><tr><th>Area</th><th>2.0</th><th>2.1</th></tr></thead>
       <tbody>
-        <tr><td>Baseline</td><td>Boot 4.0/4.1</td><td>Boot 4.2 (Framework 7.1); 2.0.3 is the last 2.0 patch so far</td></tr>
+        <tr><td>Baseline</td><td>Boot 4.0/4.1</td><td>Boot 4.2 (Framework 7.1); 2.1.1 builds on Boot 4.2.1, and 2.0.4 is the last 2.0 patch so far</td></tr>
         <tr><td>Chat memory</td><td><code>ChatMemory</code>, <code>MessageWindowChatMemory</code>, <code>MessageChatMemoryAdvisor</code>, chat memory repositories</td><td>All deprecated for removal in 3.0. Use <code>SessionService</code> + <code>SessionAdvisors</code>; JDBC starter <code>spring-ai-starter-model-session-jdbc</code>, new <code>AI_SESSION*</code> tables. <code>VectorStoreChatMemoryAdvisor</code> is unchanged</td></tr>
         <tr><td>Memory and tools</td><td>Stored the question and the final answer only</td><td>The memory advisor runs inside the tool loop: tool calls and results are stored too</td></tr>
         <tr><td>History size</td><td>20-message window by default</td><td>The whole session unless you configure compaction: <code>TurnCountTrigger</code> + <code>WindowCompactionStrategy</code>, optionally with a summariser</td></tr>
         <tr><td>Missing id</td><td><code>IllegalArgumentException: conversationId cannot be null</code></td><td><code>IllegalStateException: No session ID found in advisor context</code></td></tr>
         <tr><td>Tool confirmation</td><td>Build pending actions yourself</td><td><code>@Tool(requiresConfirmation = true)</code> pauses the loop; resume with <code>ToolCallDecisions</code>; <code>spring.ai.tools.confirmation.*</code></td></tr>
-        <tr><td>MCP</td><td>MCP Java SDK 2.0</td><td>MCP Java SDK 2.2.0; <code>protocol: modern</code> for the session-less 2026-07-28 spec revision</td></tr>
+        <tr><td>MCP</td><td>MCP Java SDK 2.0</td><td>MCP Java SDK 2.2 (2.2.1 from Spring AI 2.1.1); <code>protocol: modern</code> for the session-less 2026-07-28 spec revision</td></tr>
         <tr><td>OpenAI</td><td>Chat Completions</td><td>Still the default; <code>spring.ai.openai.chat.api: responses</code> uses the Responses API and its hosted tools</td></tr>
         <tr><td>Anthropic</td><td><code>temperature</code>, <code>top-p</code>, <code>top-k</code> properties</td><td>Deprecated: "Anthropic API 2026-10-21 rejects sampling options"</td></tr>
         <tr><td>Refusals</td><td>Raw finish reason strings; a filtered reply fails to parse</td><td><code>FinishReasonCategory</code>; <code>.entity()</code> throws <code>ContentFilteredException</code> or <code>GuardrailRefusalException</code></td></tr>
@@ -16500,10 +16504,12 @@ server:
     </table>
   </div>
 
+  <div class="note warn"><span class="lbl">Then take 2.1.1 (18 December 2026)</span>It fixes three CVEs, two in the MCP server transports and one in <code>ParagraphPdfDocumentReader</code>, and moves to MCP Java SDK 2.2.1. Four changes can break you. The default OpenAI chat model is now <code>gpt-5.4-mini</code>, because OpenAI retired <code>gpt-5-mini</code> on 11 December. <code>RedisVectorStore.searchByText</code> now escapes <code>field == 'value'</code> filter values itself, so remove any escaping you added by hand. <code>MarkdownDocumentReader</code>'s <code>String</code> constructors reject patterns such as <code>classpath:docs/*.md</code>. A Google GenAI <code>Client</code> you build yourself now defaults to API <code>v1</code>, which rejects tool calling. 2.0.4 brings the same CVE fixes and the OpenAI and Redis changes to 2.0.</div>
+
   <div class="grid3">
     <div class="card"><h4>Order of work</h4><p>Boot 4.2 first, then the Spring AI BOM. Fix deprecation warnings: chat memory, then Anthropic sampling options. Add compaction before you switch to sessions, or prompts grow without limit. Then mark write tools with <code>requiresConfirmation</code>.</p></div>
     <div class="card"><h4>Behaviour, not just compilation</h4><p>Sessions store more than chat memory did (tool calls and results) and send more unless compacted. Check token usage per turn, what lands in the database, and your redaction order, using the stub-model tests and the evaluation set.</p></div>
-    <div class="card"><h4>Source</h4><p>Spring AI reference documentation, "Upgrade notes", and the Spring AI 2.1.0 GA announcement (20 November 2026), which also lists 13 security fixes shipped in 2.1.0 and 2.0.3.</p></div>
+    <div class="card"><h4>Source</h4><p>Spring AI reference documentation, "Upgrade notes", and the Spring AI 2.1.0 GA announcement (20 November 2026), which also lists 13 security fixes shipped in 2.1.0 and 2.0.3, and the 2.1.1 and 2.0.4 announcement (18 December 2026).</p></div>
   </div>
 </section>
 <!-- decks/ai/18-wrap-up/06-study-plan-and-reading.html -->
@@ -16533,7 +16539,7 @@ server:
       <h3>Further reading</h3>
       <ul class="checks tight" style="margin-top:8px;color:var(--text-2);font-size:14px">
         <li><a href="https://docs.spring.io/spring-ai/reference/" target="_blank" rel="noopener">Spring AI reference documentation</a>, especially ChatClient, Advisors, Sessions, Tool Calling, RAG and the upgrade notes</li>
-        <li><a href="https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now/" target="_blank" rel="noopener">Spring AI 2.0.0 GA announcement</a> and the <a href="https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now/" target="_blank" rel="noopener">2.1.0 GA announcement</a></li>
+        <li><a href="https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now/" target="_blank" rel="noopener">Spring AI 2.0.0 GA announcement</a> and the <a href="https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now/" target="_blank" rel="noopener">2.1.0 GA announcement</a>, then the <a href="https://spring.io/blog/2026/12/18/spring-ai-2-1-1-and-2-0-4-available-now/" target="_blank" rel="noopener">2.1.1 and 2.0.4 announcement</a></li>
         <li><a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">Model Context Protocol</a> specification and guides</li>
         <li><a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications</a></li>
         <li><a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener">pgvector</a> README: index types and tuning</li>
