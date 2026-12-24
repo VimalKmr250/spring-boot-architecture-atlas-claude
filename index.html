@@ -412,7 +412,7 @@ figcaption{font-size:13px;color:var(--text-3);max-width:70ch}
         <li><b>Versions differ by tab, on purpose.</b> This deck is written against Boot 4.2; the <b>Spring Boot</b> tab targets 4.2 too, with <span class="tag w">3.x</span> boxes for codebases still on 3.5, whose free support ended in June 2026; the <b>Event-driven</b> tab is Boot 4.2 and Spring Kafka 4.2 code against Kafka 4.4; the <b>Java streams</b> tab documents the JDK 25 API and tags everything added after Java 8 with its release; the <b>Core Java</b> tab's programs run on JDK 25 and were re-run on JDK 27; the <b>SQL &amp; NoSQL</b> tab runs Oracle 26ai, SQL Server 2025 and MongoDB 9.0. Build snippets are Gradle unless the slide says Maven.</li>
         <li>The <b>System design</b> tab is a separate, interview-focused deck on high-level design: fundamentals, building blocks, architecture and cloud patterns, then twelve worked designs, with a diagram on nearly every slide.</li>
         <li>The <b>Low-level design</b> tab prepares you for object-oriented design and machine-coding rounds: principles, the 23 patterns and seven classic problems, solved in Java 21 code that compiles and runs.</li>
-        <li>The <b>Spring AI</b> tab covers LLM integration on Spring AI 2.1 and Boot 4.2: prompts, structured output, memory, tools and MCP, embeddings, RAG, fine-tuning and agents, nine use cases and 24 interview questions, with code compiled against the 2.1.0 jars.</li>
+        <li>The <b>Spring AI</b> tab covers LLM integration on Spring AI 2.1 and Boot 4.2: prompts, structured output, memory, tools and MCP, embeddings, RAG, fine-tuning and agents, nine use cases and 24 interview questions, with code compiled against the 2.1.1 jars.</li>
         <li>The <b>Core Java</b> tab covers what every Spring Boot service stands on: the language, collections, concurrency and the JVM, with every claim shown by a program and the output it printed on JDK 25.</li>
         <li>The <b>SQL &amp; NoSQL</b> tab teaches Oracle, SQL Server and MongoDB the way a developer uses them: queries, modelling, indexes and plans, transactions and locking, JDBC and Spring Data, thirty interview questions and thirteen drills, with every query run on the real engine and its output shown.</li>
         <li>The <b>Interview prep</b> tab is a separate page: the same material rearranged as questions, scripts and numbers, with every answer linking back to the slides that go deeper.</li>
@@ -4192,8 +4192,9 @@ spring.lifecycle.timeout-per-shutdown-phase: 30s   # also the default; raise it 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webmvc")  // no version
 }
-ext["tomcat.version"] = "11.0.30"   // the ONLY safe way to move one library: how a 4.2.0 app
-                                    // took Tomcat 11.0.30 early (4.2.0 shipped 11.0.27; 4.2.1 ships 11.0.30)</code></pre>
+ext["jackson-bom.version"] = "3.1.10"   // the ONLY safe way to move one library. 4.2.1 ships
+                                        // Jackson 3.1.9, open to CVE-2026-142547 (denial of
+                                        // service); drop this once a Boot patch ships 3.1.10</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="card accent">
@@ -9535,7 +9536,7 @@ the same traffic on a model priced 12× higher ≈ $54k / month</code></pre>
                 .reasoningEffort("none")          // the lowest; gpt-5-mini's was "minimal"
                 .maxCompletionTokens(400))        // counts hidden reasoning tokens too</code></pre>
       </div>
-      <div class="note warn"><span class="lbl">Reasoning models are different</span>Models that "think" before answering reject a custom <code>temperature</code> or <code>topP</code>: OpenAI's gpt-5 and o-series families (GPT-5.2 and GPT-5.4 accept them only with reasoning effort <code>none</code>), and Anthropic's current Opus and Sonnet models, which use an effort setting instead. Spring AI 2.1 deprecates <code>spring.ai.anthropic.chat.temperature</code>, <code>top-p</code> and <code>top-k</code> outright; the metadata gives the reason as "Anthropic API 2026-10-21 rejects sampling options". OpenAI's reasoning models also expect <code>max_completion_tokens</code>, which Spring AI sends from <code>maxCompletionTokens</code>; the portable <code>maxTokens</code> is sent as <code>max_tokens</code>. Portable options are the intersection of what providers support, so check the model card before relying on them.</div>
+      <div class="note warn"><span class="lbl">Reasoning models are different</span>Models that "think" before answering reject a custom <code>temperature</code> or <code>topP</code>: OpenAI's GPT-5 and GPT-6 families (GPT-5.2 and GPT-5.4 accept them only with reasoning effort <code>none</code>; GPT-6.2 has no <code>none</code>, so it never does), and Anthropic's models from Claude 4.7 on, Haiku 5.5 included, which use an effort setting instead. Spring AI 2.1 deprecates <code>spring.ai.anthropic.chat.temperature</code>, <code>top-p</code> and <code>top-k</code> outright; the metadata gives the reason as "Anthropic API 2026-10-21 rejects sampling options". OpenAI's reasoning models also expect <code>max_completion_tokens</code>, which Spring AI sends from <code>maxCompletionTokens</code>; the portable <code>maxTokens</code> is sent as <code>max_tokens</code>. Portable options are the intersection of what providers support, so check the model card before relying on them.</div>
       <div class="note"><span class="lbl">Temperature 0 is not deterministic</span>It makes the most likely token win, but batching and floating-point effects on the provider's GPUs still change outputs now and then. Never write a test that expects an exact string from a real model. Use structured output and assertions on fields instead.</div>
     </div>
   </div>
@@ -9625,10 +9626,10 @@ String reply = chatClient.prompt()
     <table class="tbl">
       <thead><tr><th>Tier</th><th>Examples (2026)</th><th>Good for</th><th>Watch out for</th></tr></thead>
       <tbody>
-        <tr><td>Frontier, hosted</td><td>Claude Opus and Sonnet, OpenAI GPT-5 family, Gemini Pro</td><td>Hard reasoning, long documents, agents with many tools, code</td><td>Cost per call, latency of several seconds, rate limits</td></tr>
-        <tr><td>Small, hosted</td><td>Claude Haiku, gpt-5.4-mini, Gemini Flash</td><td>Classification, extraction, routing, summaries, most chat</td><td>Weaker on multi-step reasoning; test before you assume</td></tr>
+        <tr><td>Frontier, hosted</td><td>Claude Opus and Sonnet, OpenAI GPT-6 family, Gemini Pro</td><td>Hard reasoning, long documents, agents with many tools, code</td><td>Cost per call, latency of several seconds, rate limits</td></tr>
+        <tr><td>Small, hosted</td><td>Claude Haiku, GPT-6 Luna, gpt-5.4-mini, Gemini Flash</td><td>Classification, extraction, routing, summaries, most chat</td><td>Weaker on multi-step reasoning; test before you assume</td></tr>
         <tr><td>Open weights, self-hosted</td><td>Llama, Qwen, Mistral, Gemma on Ollama or vLLM</td><td>Data that must not leave your network, fixed-cost high volume, offline</td><td>You run the GPUs, scaling, upgrades and safety filtering</td></tr>
-        <tr><td>Through a cloud platform</td><td>Amazon Bedrock, Azure OpenAI / Foundry, Vertex AI</td><td>Existing cloud contract, data residency, private networking, IAM</td><td>Model versions lag direct APIs; quotas per region</td></tr>
+        <tr><td>Through a cloud platform</td><td>Amazon Bedrock, Azure OpenAI / Foundry, Vertex AI (now Gemini Enterprise Agent Platform)</td><td>Existing cloud contract, data residency, private networking, IAM</td><td>Model versions lag direct APIs; quotas per region</td></tr>
         <tr><td>Embedding models</td><td>text-embedding-3, Titan, nomic-embed-text, mxbai</td><td>Search, RAG, clustering, deduplication</td><td>Changing model means re-embedding everything</td></tr>
       </tbody>
     </table>
@@ -9648,7 +9649,7 @@ String reply = chatClient.prompt()
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="note tip"><span class="lbl">The pattern that saves the most money</span>Route by task. A small model handles the high-volume, well-defined calls (classify, extract, route); a frontier model handles the few calls that need deep reasoning. In Spring AI that is two <code>ChatClient</code> beans built from two models: see <a data-deck="ai" data-slide="Providers and multiple models" href="#ai/16">multiple models</a>.</div>
-      <div class="note warn"><span class="lbl">Pin the version</span>Aliases such as "latest" move under you, and a model update can change answers your tests depend on. In production, pin a dated model id in configuration and re-run your evaluation set before you move to a new one. The samples in this tab use short aliases only to stay readable.</div>
+      <div class="note warn"><span class="lbl">Pin the version</span>Aliases such as "latest" move under you, and a model update can change answers your tests depend on. In production, pin an exact model id in configuration and re-run your evaluation set before you move to a new one. OpenAI pins by date (<code>gpt-5.4-mini-2026-03-17</code>); recent Claude ids such as <code>claude-sonnet-5-6</code> are fixed snapshots already. A pinned model still retires: OpenAI shut down <code>gpt-5</code> and <code>gpt-5-mini</code> on 11 December 2026, and calls to them now fail. Track shutdown dates as you track library end-of-life.</div>
     </div>
   </div>
 </section>
@@ -10045,7 +10046,7 @@ class ModelLevelExamples {
       <thead><tr><th>Provider</th><th>Starter (<code>org.springframework.ai</code>)</th><th><code>spring.ai.model.chat</code></th><th>Key properties</th></tr></thead>
       <tbody>
         <tr><td>OpenAI, Azure OpenAI, OpenAI-compatible</td><td><code>spring-ai-starter-model-openai</code></td><td><code>openai</code></td><td><code>spring.ai.openai.api-key</code>, <code>.base-url</code>, <code>.chat.model</code>; <code>.chat.api=responses</code> for the Responses API (2.1); Azure: <code>.chat.microsoft-foundry=true</code> + deployment name</td></tr>
-        <tr><td>Anthropic (Claude)</td><td><code>spring-ai-starter-model-anthropic</code></td><td><code>anthropic</code></td><td><code>spring.ai.anthropic.api-key</code>, <code>.chat.model</code> (e.g. <code>claude-sonnet-5-5</code>)</td></tr>
+        <tr><td>Anthropic (Claude)</td><td><code>spring-ai-starter-model-anthropic</code></td><td><code>anthropic</code></td><td><code>spring.ai.anthropic.api-key</code>, <code>.chat.model</code> (e.g. <code>claude-sonnet-5-6</code>)</td></tr>
         <tr><td>Amazon Bedrock (Converse API)</td><td><code>spring-ai-starter-model-bedrock-converse</code></td><td><code>bedrock-converse</code></td><td><code>spring.ai.bedrock.aws.region</code>, <code>.converse.chat.model</code>; credentials from the AWS default chain</td></tr>
         <tr><td>Ollama (local, open weights)</td><td><code>spring-ai-starter-model-ollama</code></td><td><code>ollama</code></td><td><code>spring.ai.ollama.base-url</code>, <code>.chat.model</code></td></tr>
         <tr><td>Google, Mistral, DeepSeek</td><td><code>…-google-genai</code>, <code>…-mistral-ai</code>, <code>…-deepseek</code></td><td>provider name</td><td>same pattern</td></tr>
@@ -10120,10 +10121,10 @@ class ContractReviewService {
     anthropic:
       api-key: ${ANTHROPIC_API_KEY}
       chat:
-        model: claude-sonnet-5-5</code></pre>
+        model: claude-sonnet-5-6</code></pre>
       </div>
       <div class="note warn"><span class="lbl">Why the builder is switched off</span>The auto-configured <code>ChatClient.Builder</code> injects a single <code>ChatModel</code>. With two <code>ChatModel</code> beans, startup fails with "expected single matching bean". Disable it and build each client yourself.</div>
-      <div class="note"><span class="lbl">Chat Completions or Responses</span>Spring AI 2.1 can talk to OpenAI's Responses API: <code>spring.ai.openai.chat.api: responses</code> creates an <code>OpenAiResponsesChatModel</code> in place of <code>OpenAiChatModel</code>, so inject <code>ChatModel</code> rather than the concrete class. It adds OpenAI-hosted tools (web search, file search, code interpreter) under <code>spring.ai.openai.responses.*</code>. Chat Completions stays the default.</div>
+      <div class="note"><span class="lbl">Chat Completions or Responses</span>Spring AI 2.1 can talk to OpenAI's Responses API: <code>spring.ai.openai.chat.api: responses</code> creates an <code>OpenAiResponsesChatModel</code> in place of <code>OpenAiChatModel</code>, so inject <code>ChatModel</code> rather than the concrete class. It adds OpenAI-hosted tools (web search, file search, code interpreter) under <code>spring.ai.openai.responses.*</code>. Chat Completions stays the default, but check your model: OpenAI does not support function calling there for GPT-6 Astra or GPT-6.1 Sol.</div>
       <div class="note tip"><span class="lbl">Keep the metrics</span><code>ChatClient.builder(model)</code> without an <code>ObservationRegistry</code> produces no metrics or traces. Pass the registry, as above, so hand-built clients are observed exactly like auto-configured ones.</div>
     </div>
   </div>
@@ -10585,7 +10586,7 @@ log.debug("refund reasoning: {}", a.reasoning());   // for you, not the customer
         <div class="card"><h4>Good examples</h4><p>Two to five, covering the edge cases, varied in length and style, and correct. The model copies their patterns, mistakes included. If every example is HIGH, expect HIGH.</p></div>
         <div class="card"><h4>When to stop adding them</h4><p>Each example is input tokens on every call. If you need dozens to get the behaviour right, that is the signal to consider <a data-deck="ai" data-slide="Prompting, RAG or fine-tuning?" href="#ai/62">fine-tuning</a>.</p></div>
       </div>
-      <div class="note warn"><span class="lbl">Reasoning models are different</span>With gpt-5, o-series or Claude's adaptive thinking, the model reasons before answering on its own, and the provider bills those hidden tokens. Asking it to "think step by step" in the output only adds cost. Tune the effort setting instead, and keep a reasoning field only when you want an explanation to log or show a reviewer.</div>
+      <div class="note warn"><span class="lbl">Reasoning models are different</span>With OpenAI's GPT-5 and GPT-6 models or Claude's adaptive thinking, the model reasons before answering on its own, and the provider bills those hidden tokens. Asking it to "think step by step" in the output only adds cost. Tune the effort setting instead, and keep a reasoning field only when you want an explanation to log or show a reviewer.</div>
     </div>
   </div>
 </section>
@@ -12183,7 +12184,7 @@ deny   →   cancelOrder does not run; the model gets
 <!-- decks/ai/08-tool-calling-and-mcp/07-mcp-tools-as-a-protocol.html -->
 <section class="slide" data-sec="Tool calling and MCP" data-title="MCP: tools as a protocol">
   <h2>MCP lets one team publish tools that any AI application can use</h2>
-  <p class="dek">The Model Context Protocol (MCP) standardises how an AI application discovers and calls tools, reads resources and fetches prompt templates from a separate server. Instead of every assistant re-implementing "check stock", the inventory team runs an MCP server once; Spring AI apps, IDE assistants and desktop chat clients all connect to it. Spring AI 2.1 ships MCP Java SDK 2.2.0. Streamable HTTP is still the default transport, and both sides can opt in to the 2026-07-28 revision of the specification with <code>protocol: modern</code>.</p>
+  <p class="dek">The Model Context Protocol (MCP) standardises how an AI application discovers and calls tools, reads resources and fetches prompt templates from a separate server. Instead of every assistant re-implementing "check stock", the inventory team runs an MCP server once; Spring AI apps, IDE assistants and desktop chat clients all connect to it. Spring AI 2.1 ships MCP Java SDK 2.2 (2.2.1 from Spring AI 2.1.1). Streamable HTTP is still the default transport, and both sides can opt in to the 2026-07-28 revision of the specification with <code>protocol: modern</code>.</p>
 
   <figure>
     <div class="figbox">
@@ -13732,7 +13733,7 @@ class PolicyAssistantEvaluationTest {
           <tr><td>LoRA / QLoRA</td><td>SFT that trains small adapter matrices only</td><td>Open-weight models on modest hardware; many tenants share one base</td></tr>
           <tr><td>Preference tuning (DPO and similar)</td><td>Train on "this answer is better than that one"</td><td>Tone, helpfulness, refusing the right things</td></tr>
           <tr><td>Distillation</td><td>A strong model produces the training labels for a small one</td><td>Cutting cost and latency on a high-volume task</td></tr>
-          <tr><td>Hosted tuning</td><td>Provider APIs: OpenAI fine-tuning, Bedrock custom models, Vertex AI tuning</td><td>No GPUs to run; data goes to the provider; served at their prices</td></tr>
+          <tr><td>Hosted tuning</td><td>Provider APIs: Microsoft Foundry, Amazon Bedrock custom models, Gemini tuning on Google Cloud. OpenAI closed its own self-serve tuning API on 15 December 2026</td><td>No GPUs to run; data goes to the provider; served at their prices, and only while they offer it</td></tr>
           <tr><td>Self-hosted</td><td>Open weights tuned with Hugging Face tooling, served by vLLM or Ollama</td><td>Data must stay in-house; you run training and serving</td></tr>
         </tbody>
       </table>
@@ -13835,12 +13836,15 @@ class TrainingSetExporter {
 <pre><code class="language-json">{"messages":[{"role":"system","content":"You are Acme Retail's support assistant."},{"role":"user","content":"my lamp came with a cracked shade, order [NUMBER]"},{"role":"assistant","content":"I'm sorry about the shade. I've arranged a replacement; it ships within 2 working days and you can keep the old one."}]}</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">application.yml · a hosted tuned model</div>
+        <div class="codelabel">application.yml · a tuned model deployed on Microsoft Foundry</div>
 <pre><code class="language-yaml">spring:
   ai:
     openai:
+      base-url: https://acme-ai.openai.azure.com
+      api-key: ${FOUNDRY_API_KEY}
       chat:
-        model: ft:BASE_MODEL:acme:support-style:JOB_ID   # id returned by the tuning job</code></pre>
+        microsoft-foundry: true
+        deployment-name: support-style-v3   # your tuned model</code></pre>
       </div>
       <div class="codewrap">
         <div class="codelabel">A self-hosted LoRA adapter on Ollama</div>
@@ -13877,7 +13881,7 @@ $ ollama create acme-support:v3 -f Modelfile
         <thead><tr><th>Ongoing risk</th><th>What to do</th></tr></thead>
         <tbody>
           <tr><td>Data drift: products, policies, tone change</td><td>Monitor live quality (feedback, escalations) per model version; retrain on a schedule or on drop</td></tr>
-          <tr><td>Base model deprecated by the provider</td><td>Keep the dataset and pipeline reproducible; budget for re-tuning on the successor</td></tr>
+          <tr><td>Base model, or the tuning service itself, retired by the provider</td><td>Keep the dataset and pipeline reproducible; budget for re-tuning on the successor. OpenAI ended self-serve tuning on 15 December 2026: existing tuned models answer only until their base model shuts down</td></tr>
           <tr><td>A newer base model beats your tuned one, untuned</td><td>Re-run the comparison whenever a new base model ships; retire tuning that no longer pays</td></tr>
           <tr><td>Training data subject to erasure requests</td><td>Track example provenance; rebuild without the removed data</td></tr>
           <tr><td>Cost creep</td><td>Compare cost per resolved task, not per token, against the prompted alternative</td></tr>
@@ -15816,7 +15820,7 @@ class ResilientAnswerService {
 <!-- decks/ai/16-production/05-security-owasp-llm-top-10.html -->
 <section class="slide" data-sec="Production" data-title="Security: the OWASP LLM Top 10">
   <h2>Security: map the OWASP Top 10 for LLM applications onto your Spring code</h2>
-  <p class="dek">The OWASP Top 10 for LLM Applications (2025 edition) is the checklist security teams will use to review your feature. Each risk maps to a control you have already seen in this tab. Walking through the list with the control that answers each item is a strong interview answer and a good design-review agenda.</p>
+  <p class="dek">The OWASP Top 10 for LLM Applications (2026 edition, published in August 2026) is the checklist security teams will use to review your feature. It keeps the ten 2025 risks but reorders eight of them, so check which edition a review quotes. Each risk maps to a control you have already seen in this tab. Walking through the list with the control that answers each item is a strong interview answer and a good design-review agenda.</p>
 
   <div class="tblwrap">
     <table class="tbl">
@@ -15824,14 +15828,14 @@ class ResilientAnswerService {
       <tbody>
         <tr><td>LLM01 Prompt injection</td><td>Instructions hidden in user input, documents, tool results</td><td>Delimit and label untrusted text; least-privilege tools; confirm side effects; validate outputs</td></tr>
         <tr><td>LLM02 Sensitive information disclosure</td><td>PII or secrets in prompts, logs, answers</td><td>Redaction advisor before memory; content kept out of telemetry; access filters on retrieval</td></tr>
-        <tr><td>LLM03 Supply chain</td><td>Unvetted models, MCP servers, plugins, datasets</td><td>Approved providers and model ids; vetted MCP servers; dependency scanning</td></tr>
-        <tr><td>LLM04 Data and model poisoning</td><td>Malicious content in the RAG corpus or training data</td><td>Ingest only from trusted sources; review fine-tuning data; provenance metadata</td></tr>
-        <tr><td>LLM05 Improper output handling</td><td>Model output rendered as HTML, run as SQL or shell</td><td>Treat output as untrusted: escape, structured output, never execute it directly</td></tr>
-        <tr><td>LLM06 Excessive agency</td><td>Tools that can do more than the use case needs</td><td>Per-role tool sets; <code>ToolContext</code> identity; pending actions; tool limits</td></tr>
-        <tr><td>LLM07 System prompt leakage</td><td>Users extract the system prompt and the secrets in it</td><td>Assume prompts are public; no credentials, internal URLs or rules that only work if secret</td></tr>
-        <tr><td>LLM08 Vector and embedding weaknesses</td><td>Cross-tenant retrieval; stale ACLs</td><td>Filters from the principal; ACL sync; isolation tests</td></tr>
-        <tr><td>LLM09 Misinformation</td><td>Confident, wrong answers acted on</td><td>Grounding with citations; "I don't know"; evaluation; human review for high stakes</td></tr>
-        <tr><td>LLM10 Unbounded consumption</td><td>Cost or capacity exhausted by loops or abuse</td><td>Input size limits, rate limits, token budgets, tool-call limits, timeouts</td></tr>
+        <tr><td>LLM03 Excessive agency <span class="tag">was 06</span></td><td>Tools that can do more than the use case needs</td><td>Per-role tool sets; <code>ToolContext</code> identity; pending actions; tool limits</td></tr>
+        <tr><td>LLM04 Supply chain <span class="tag">was 03</span></td><td>Unvetted models, MCP servers, plugins, datasets</td><td>Approved providers and model ids; vetted MCP servers; dependency scanning</td></tr>
+        <tr><td>LLM05 Data and model poisoning <span class="tag">was 04</span></td><td>Malicious content in the RAG corpus or training data</td><td>Ingest only from trusted sources; review fine-tuning data; provenance metadata</td></tr>
+        <tr><td>LLM06 Unbounded consumption <span class="tag">was 10</span></td><td>Cost or capacity exhausted by loops or abuse</td><td>Input size limits, rate limits, token budgets, tool-call limits, timeouts</td></tr>
+        <tr><td>LLM07 Misinformation <span class="tag">was 09</span></td><td>Confident, wrong answers acted on</td><td>Grounding with citations; "I don't know"; evaluation; human review for high stakes</td></tr>
+        <tr><td>LLM08 Hidden context exposure <span class="tag">was 07, System prompt leakage</span></td><td>Users extract the system prompt, tool schemas or retrieved policy text, and any secrets in them</td><td>Assume everything in the context is public; no credentials, internal URLs or rules that only work if secret</td></tr>
+        <tr><td>LLM09 Vector and embedding weaknesses <span class="tag">was 08</span></td><td>Cross-tenant retrieval; stale ACLs</td><td>Filters from the principal; ACL sync; isolation tests</td></tr>
+        <tr><td>LLM10 Improper output handling <span class="tag">was 05</span></td><td>Model output rendered as HTML, run as SQL or shell</td><td>Treat output as untrusted: escape, structured output, never execute it directly</td></tr>
       </tbody>
     </table>
   </div>
@@ -16141,7 +16145,7 @@ server:
 
   <article class="q"><header><i>Q3</i><h3>What does temperature do? Does temperature 0 make a model deterministic?</h3></header><div class="qb">
     <div class="snap"><span class="lbl">30-second answer</span>Temperature scales the next-token probabilities: low values make the most likely token dominate, high values flatten the distribution and add variety. I use 0–0.2 for extraction and classification and higher values for creative text. Temperature 0 is <i>near</i>-deterministic, not deterministic: batching and floating-point effects on the provider's hardware still change outputs occasionally, so tests must not expect exact strings.</div>
-    <p class="deeper"><b>Go deeper:</b> Reasoning models, such as OpenAI's gpt-5 family and Anthropic's current Opus and Sonnet, reject a custom temperature and use an effort setting instead, so sampling options are not universally portable. Mention <code>topP</code> as the alternative knob (change one, not both), <code>maxTokens</code> to bound cost, and that in Spring AI portable options go through <code>ChatOptions.builder()</code> while provider-specific ones use classes such as <code>OpenAiChatOptions</code>.</p>
+    <p class="deeper"><b>Go deeper:</b> Reasoning models, such as OpenAI's GPT-6 family and Anthropic's current Claude models, reject a custom temperature and use an effort setting instead, so sampling options are not universally portable. Mention <code>topP</code> as the alternative knob (change one, not both), <code>maxTokens</code> to bound cost, and that in Spring AI portable options go through <code>ChatOptions.builder()</code> while provider-specific ones use classes such as <code>OpenAiChatOptions</code>.</p>
     <p class="xrefs"><span class="lbl">In this tab</span><a data-deck="ai" data-slide="Sampling: temperature, top-p and limits" href="#ai/6">Sampling</a><a data-deck="ai" data-slide="Choosing a model" href="#ai/8">Choosing a model</a></p>
   </div></article>
 </section>
@@ -16273,7 +16277,7 @@ server:
 
   <article class="q"><header><i>Q20</i><h3>When would you fine-tune instead of using RAG?</h3></header><div class="qb">
     <div class="snap"><span class="lbl">30-second answer</span>RAG for knowledge, fine-tuning for behaviour. If the model lacks facts, especially facts that change or need per-user access control and citations, RAG is the answer; fine-tuning does not reliably teach facts and goes stale. I fine-tune when I need a consistent format, style or narrow skill that a long few-shot prompt only just achieves at high volume, or to distil a large model into a cheaper one for one task, and only after an evaluation shows prompting is not enough.</div>
-    <p class="deeper"><b>Go deeper:</b> Name the methods: supervised fine-tuning, LoRA and QLoRA adapters for open-weight models, preference tuning, distillation; hosted tuning APIs versus self-hosted. The cost is mostly data: hundreds to thousands of curated, consented, redacted examples with a held-out set. Operate the tuned model like a release: versioned, compared with the prompted baseline, rolled out by config, re-checked when a new base model ships.</p>
+    <p class="deeper"><b>Go deeper:</b> Name the methods: supervised fine-tuning, LoRA and QLoRA adapters for open-weight models, preference tuning, distillation; hosted tuning APIs versus self-hosted. The cost is mostly data: hundreds to thousands of curated, consented, redacted examples with a held-out set. Operate the tuned model like a release: versioned, compared with the prompted baseline, rolled out by config, re-checked when a new base model ships. Name the provider risk too: OpenAI closed its self-serve tuning API in December 2026, so own the dataset and keep the pipeline portable.</p>
     <p class="xrefs"><span class="lbl">In this tab</span><a data-deck="ai" data-slide="Prompting, RAG or fine-tuning?" href="#ai/62">Prompting, RAG or fine-tuning?</a><a data-deck="ai" data-slide="The adaptation ladder" href="#ai/11">The adaptation ladder</a></p>
   </div></article>
 
@@ -16541,7 +16545,7 @@ server:
         <li><a href="https://docs.spring.io/spring-ai/reference/" target="_blank" rel="noopener">Spring AI reference documentation</a>, especially ChatClient, Advisors, Sessions, Tool Calling, RAG and the upgrade notes</li>
         <li><a href="https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now/" target="_blank" rel="noopener">Spring AI 2.0.0 GA announcement</a> and the <a href="https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now/" target="_blank" rel="noopener">2.1.0 GA announcement</a>, then the <a href="https://spring.io/blog/2026/12/18/spring-ai-2-1-1-and-2-0-4-available-now/" target="_blank" rel="noopener">2.1.1 and 2.0.4 announcement</a></li>
         <li><a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">Model Context Protocol</a> specification and guides</li>
-        <li><a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications</a></li>
+        <li><a href="https://genai.owasp.org/top-10-for-llm-applications-2026/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications 2026</a></li>
         <li><a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener">pgvector</a> README: index types and tuning</li>
         <li>Your providers' documentation on models, pricing, rate limits, prompt caching and data retention</li>
       </ul>
