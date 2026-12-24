@@ -87,12 +87,15 @@ class TrainingSetExporter {
 <pre><code class="language-json">{"messages":[{"role":"system","content":"You are Acme Retail's support assistant."},{"role":"user","content":"my lamp came with a cracked shade, order [NUMBER]"},{"role":"assistant","content":"I'm sorry about the shade. I've arranged a replacement; it ships within 2 working days and you can keep the old one."}]}</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">application.yml · a hosted tuned model</div>
+        <div class="codelabel">application.yml · a tuned model deployed on Microsoft Foundry</div>
 <pre><code class="language-yaml">spring:
   ai:
     openai:
+      base-url: https://acme-ai.openai.azure.com
+      api-key: ${FOUNDRY_API_KEY}
       chat:
-        model: ft:BASE_MODEL:acme:support-style:JOB_ID   # id returned by the tuning job</code></pre>
+        microsoft-foundry: true
+        deployment-name: support-style-v3   # your tuned model</code></pre>
       </div>
       <div class="codewrap">
         <div class="codelabel">A self-hosted LoRA adapter on Ollama</div>
