@@ -6,7 +6,7 @@
     <div class="codewrap">
       <div class="codelabel">Enable it, then use it</div>
 <pre><code class="language-java">@Configuration
-@EnableMethodSecurity           // Security 6: prePostEnabled = true by default
+@EnableMethodSecurity           // prePostEnabled = true by default
                                 //   securedEnabled = true  → @Secured
                                 //   jsr250Enabled  = true  → @RolesAllowed
 class MethodSecurityConfig { }
@@ -29,7 +29,7 @@ class OrderService {
     @PreFilter("filterObject.region == authentication.principal.region")
     void bulkApprove(List&lt;ApprovalRequest&gt; requests) { ... }
 
-    // Filters the RETURNED collection after the call — .value() again
+    // Filters the RETURNED collection after the call
     @PostFilter("hasRole('OPS') or filterObject.customerId.value() == authentication.name")
     List&lt;OrderView&gt; search(OrderSearch f) { ... }
 

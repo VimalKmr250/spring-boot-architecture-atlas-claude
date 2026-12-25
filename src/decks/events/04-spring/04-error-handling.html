@@ -16,7 +16,7 @@ DefaultErrorHandler errorHandler(KafkaTemplate&lt;Object, Object&gt; template) {
         (record, ex) -&gt; new TopicPartition(record.topic() + ".DLT", -1));
 
     var handler = new DefaultErrorHandler(recoverer,
-        new ExponentialBackOffWithMaxRetries(3));      // 3 RETRIES = 4 attempts, then DLT
+        new ExponentialBackOffWithMaxRetries(3));      // 3 retries (4 deliveries), then DLT
 
     // A poison pill never gets better — do not waste retries on it
     handler.addNotRetryableExceptions(

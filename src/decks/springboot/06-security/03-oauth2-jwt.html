@@ -38,9 +38,10 @@
           <li><b>Signature</b> against a key fetched from the JWKS endpoint (cached, refreshed on unknown <code>kid</code>).</li>
           <li><b>Issuer</b> matches <code>issuer-uri</code>.</li>
           <li><b>Expiry</b> and <code>nbf</code>, with a small clock skew allowance.</li>
+          <li><b>Type</b> — a <code>typ</code> header, if present, must say <code>JWT</code>. Security 7 moved this check from the decoder into the default validators.</li>
           <li><b>Audience</b> — <em>only if you configure it.</em></li>
         </ol>
-        <p style="margin-top:4px">Point 4 is the one that gets skipped. Without it, a valid token issued for the marketing API is accepted by the payments API, because both trust the same issuer. It is one line of YAML and it closes a real lateral-movement path.</p>
+        <p style="margin-top:4px">The audience check is the one that gets skipped. Without it, a valid token issued for the marketing API is accepted by the payments API, because both trust the same issuer. It is one line of YAML and it closes a real lateral-movement path.</p>
       </div>
       <div class="note warn"><span class="lbl">JWTs cannot be revoked</span>A stolen token is valid until it expires. So: keep access tokens short (5–15 minutes), keep refresh server-side (the BFF pattern), and for genuinely sensitive operations check a revocation list or use opaque tokens with introspection — which trades a network call per request for real revocation.</div>
       <div class="note tip"><span class="lbl">Opaque tokens</span><code>spring.security.oauth2.resourceserver.opaquetoken</code> introspects each token against the IdP. Slower and it couples request handling to IdP availability, but you get instant revocation and no claims leaking into a token anyone can decode. Many banks mandate it for external-facing APIs.</div>

@@ -4,7 +4,7 @@
 
   <div class="split">
     <div class="codewrap">
-      <div class="codelabel">covered.js · MongoDB 8.3, mongosh</div>
+      <div class="codelabel">covered.js · MongoDB 9.0, mongosh</div>
 <pre><code class="language-javascript">db.big_orders.createIndex({ customerId: 1, placedAt: -1, total: 1 });
 const report = (label, ex) =&gt; print(label.padEnd(24), stages(ex).padEnd(54),
   'keys', String(ex.executionStats.totalKeysExamined).padStart(6), '| docs', String(ex.executionStats.totalDocsExamined).padStart(6));
@@ -19,7 +19,7 @@ report('skip(400000).limit(20)', db.big_orders.find().sort({ _id: 1 }).skip(4000
 report('_id &gt; 400000, limit(20)', db.big_orders.find({ _id: { $gt: 400000 } }).sort({ _id: 1 }).limit(20).explain('executionStats'));</code></pre>
     </div>
     <div class="codewrap">
-      <div class="codelabel">Output on MongoDB 8.3 · covered.js</div>
+      <div class="codelabel">Output on MongoDB 9.0 · covered.js</div>
 <pre><code class="language-plaintext">projection with _id      PROJECTION_SIMPLE &gt; FETCH &gt; IXSCAN customerId_1_placedAt_-1_total_1 keys     25 | docs     25
 covered                  PROJECTION_COVERED &gt; IXSCAN customerId_1_placedAt_-1_total_1 keys     25 | docs      0
 skip(400000).limit(20)   LIMIT &gt; FETCH &gt; SKIP &gt; IXSCAN _id_                     keys 400020 | docs     20

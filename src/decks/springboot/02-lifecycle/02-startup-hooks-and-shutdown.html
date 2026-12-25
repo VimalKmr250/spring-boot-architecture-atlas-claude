@@ -24,9 +24,8 @@ class OrderMetrics {
     @PreDestroy   void close() { ... }   // on graceful shutdown
 }</code></pre>
       <div class="codelabel" style="margin-top:14px">Graceful shutdown — three settings that matter</div>
-<pre><code class="language-yaml">server.shutdown: graceful           # stop accepting, finish in-flight requests —
-                                    # the DEFAULT since Boot 3.4; set it on 3.3 and older
-spring.lifecycle.timeout-per-shutdown-phase: 30s
+<pre><code class="language-yaml">server.shutdown: graceful           # the default: stop accepting, finish in-flight
+spring.lifecycle.timeout-per-shutdown-phase: 30s   # also the default; raise it for long requests
 # Kubernetes: a preStop sleep of ~5s so the endpoint is removed from the
 # Service BEFORE the JVM stops accepting — otherwise the last few requests
 # are routed to a pod that has already closed its connector.</code></pre>

@@ -103,7 +103,7 @@ class HybridDocumentRetriever implements DocumentRetriever {
   </div>
 
   <div class="grid3">
-    <div class="card"><h4>Plug it in</h4><p><code>RetrievalAugmentationAdvisor.builder().documentRetriever(new HybridDocumentRetriever(...))</code>. A re-ranker is a <code>DocumentPostProcessor</code> that calls a re-ranking model (Cohere Rerank, a cross-encoder you host, or an LLM judging relevance) and keeps the top few.</p></div>
+    <div class="card"><h4>Plug it in</h4><p><code>RetrievalAugmentationAdvisor.builder().documentRetriever(new HybridDocumentRetriever(...))</code>. A re-ranker is a <code>DocumentPostProcessor</code>. Spring AI 2.1 ships one: <code>DecisionDocumentReranker.builder(decisionModel).topK(5).build()</code> asks a decision model (OpenAI, or a small local Ollama model) whether each passage answers the query, and orders by the probability of yes. Cohere Rerank or a cross-encoder you host work the same way.</p></div>
     <div class="card"><h4>Why RRF</h4><p>BM25 scores and cosine similarities are on different scales and cannot be added. RRF uses only ranks, needs no tuning beyond the constant, and is the default fusion in most search engines.</p></div>
     <div class="card"><h4>When it pays off</h4><p>Product catalogues, IT runbooks, legal and policy texts: anywhere users type identifiers. Measure on questions containing codes and names; that is where pure vector search fails silently.</p></div>
   </div>

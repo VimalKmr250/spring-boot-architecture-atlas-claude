@@ -4,6 +4,8 @@ Reviewed on 11 October 2026 against `main` at `5290e0f`: all 870 slides across t
 
 **Status, 12 October 2026: complete.** Phases 1 and 2 are implemented (all 40 items in section 3 and every row of section 4), and so are the 18 smaller fixes in section 8. Section 12 records where the implementation differs from the plan text.
 
+**Update, 26 December 2026.** Since this review, `main` moved the atlas to Boot 4.2, Spring AI 2.1 and the 2026 OWASP list (#21–#23), which overtakes D1 below and fixes some of the same items independently. Where the two overlapped, the slides keep the text from `main`. Version numbers, OWASP codes and property names in this document are as they stood in October.
+
 **Decided, 12 October 2026: no to D1–D4.** Each tab keeps its own versions, and there is no new content and no build guards, so sections 5, 6 and 7 are dropped. The two version-independent bugs from section 5 were moved into section 8 and fixed there.
 
 **How it was reviewed.** Every slide's text, code and diagram labels were extracted and read in full. Back-of-the-envelope numbers were re-derived, and code was traced by hand. Cross-tab claims were compared with each other. Version-sensitive facts were checked against primary sources (listed at the end). Each finding below names the `src/` file to edit.

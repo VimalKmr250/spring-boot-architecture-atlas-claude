@@ -6,8 +6,8 @@
     <table class="tbl">
       <thead><tr><th>Provider</th><th>Starter (<code>org.springframework.ai</code>)</th><th><code>spring.ai.model.chat</code></th><th>Key properties</th></tr></thead>
       <tbody>
-        <tr><td>OpenAI, Azure OpenAI, OpenAI-compatible</td><td><code>spring-ai-starter-model-openai</code></td><td><code>openai</code></td><td><code>spring.ai.openai.api-key</code>, <code>.base-url</code>, <code>.chat.model</code>; Azure: <code>.chat.microsoft-foundry=true</code> + deployment name</td></tr>
-        <tr><td>Anthropic (Claude)</td><td><code>spring-ai-starter-model-anthropic</code></td><td><code>anthropic</code></td><td><code>spring.ai.anthropic.api-key</code>, <code>.chat.model</code> (e.g. <code>claude-sonnet-5-5</code>)</td></tr>
+        <tr><td>OpenAI, Azure OpenAI, OpenAI-compatible</td><td><code>spring-ai-starter-model-openai</code></td><td><code>openai</code></td><td><code>spring.ai.openai.api-key</code>, <code>.base-url</code>, <code>.chat.model</code>; <code>.chat.api=responses</code> for the Responses API (2.1); Azure: <code>.chat.microsoft-foundry=true</code> + deployment name</td></tr>
+        <tr><td>Anthropic (Claude)</td><td><code>spring-ai-starter-model-anthropic</code></td><td><code>anthropic</code></td><td><code>spring.ai.anthropic.api-key</code>, <code>.chat.model</code> (e.g. <code>claude-sonnet-5-6</code>)</td></tr>
         <tr><td>Amazon Bedrock (Converse API)</td><td><code>spring-ai-starter-model-bedrock-converse</code></td><td><code>bedrock-converse</code></td><td><code>spring.ai.bedrock.aws.region</code>, <code>.converse.chat.model</code>; credentials from the AWS default chain</td></tr>
         <tr><td>Ollama (local, open weights)</td><td><code>spring-ai-starter-model-ollama</code></td><td><code>ollama</code></td><td><code>spring.ai.ollama.base-url</code>, <code>.chat.model</code></td></tr>
         <tr><td>Google, Mistral, DeepSeek</td><td><code>…-google-genai</code>, <code>…-mistral-ai</code>, <code>…-deepseek</code></td><td>provider name</td><td>same pattern</td></tr>
@@ -78,13 +78,14 @@ class ContractReviewService {
     openai:
       api-key: ${OPENAI_API_KEY}
       chat:
-        model: gpt-5-mini
+        model: gpt-5.4-mini
     anthropic:
       api-key: ${ANTHROPIC_API_KEY}
       chat:
-        model: claude-sonnet-5-5</code></pre>
+        model: claude-sonnet-5-6</code></pre>
       </div>
       <div class="note warn"><span class="lbl">Why the builder is switched off</span>The auto-configured <code>ChatClient.Builder</code> injects a single <code>ChatModel</code>. With two <code>ChatModel</code> beans, startup fails with "expected single matching bean". Disable it and build each client yourself.</div>
+      <div class="note"><span class="lbl">Chat Completions or Responses</span>Spring AI 2.1 can talk to OpenAI's Responses API: <code>spring.ai.openai.chat.api: responses</code> creates an <code>OpenAiResponsesChatModel</code> in place of <code>OpenAiChatModel</code>, so inject <code>ChatModel</code> rather than the concrete class. It adds OpenAI-hosted tools (web search, file search, code interpreter) under <code>spring.ai.openai.responses.*</code>. Chat Completions stays the default, but check your model: OpenAI does not support function calling there for GPT-6 Astra or GPT-6.1 Sol.</div>
       <div class="note tip"><span class="lbl">Keep the metrics</span><code>ChatClient.builder(model)</code> without an <code>ObservationRegistry</code> produces no metrics or traces. Pass the registry, as above, so hand-built clients are observed exactly like auto-configured ones.</div>
     </div>
   </div>

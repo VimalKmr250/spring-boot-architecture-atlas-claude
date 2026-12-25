@@ -13,21 +13,22 @@ spring.lifecycle.timeout-per-shutdown-phase: 20s</code></pre>
     <div class="card">
       <h3>2 · Declare your own bean</h3>
 <pre style="margin-top:6px"><code class="language-java">@Bean
-ObjectMapper objectMapper() { ... }     // auto-config backs off</code></pre>
-      <p>Works because of <code>@ConditionalOnMissingBean</code>. The trap: you now own <em>all</em> of Boot's defaults for that bean, which for <code>ObjectMapper</code> means you silently lose the module registrations Boot had configured.</p>
+JsonMapper jsonMapper() { ... }     // auto-config backs off</code></pre>
+      <p>Works because of <code>@ConditionalOnMissingBean</code>. The trap: you now own <em>all</em> of Boot's defaults for that bean, which for Jackson's <code>JsonMapper</code> means you silently lose every <code>spring.jackson.*</code> property and the modules Boot had registered.</p>
     </div>
     <div class="card">
       <h3>3 · Customise instead of replace <span class="tag g">usually right</span></h3>
 <pre style="margin-top:6px"><code class="language-java">@Bean
-Jackson2ObjectMapperBuilderCustomizer money() {
-    return b -&gt; b.serializerByType(Money.class, new MoneySerializer());
+JsonMapperBuilderCustomizer money() {
+    return b -&gt; b.addModule(new SimpleModule()
+            .addSerializer(Money.class, new MoneySerializer()));
 }</code></pre>
       <p>Boot exposes a <code>*Customizer</code> for most things it builds. You change one setting and keep every default — almost always what you actually wanted in case 2.</p>
     </div>
     <div class="card">
       <h3>4 · Exclude the auto-configuration</h3>
-<pre style="margin-top:6px"><code class="language-java">@SpringBootApplication(exclude = SecurityAutoConfiguration.class)</code></pre>
-      <p>The blunt instrument. Legitimate for a batch app that must not start a web server, or when an in-house starter conflicts. Excluding <code>SecurityAutoConfiguration</code> to "make the 401 go away" is how unauthenticated endpoints reach production.</p>
+<pre style="margin-top:6px"><code class="language-java">@SpringBootApplication(exclude = ServletWebSecurityAutoConfiguration.class)</code></pre>
+      <p>The blunt instrument. Legitimate for a batch app that must not start a web server, or when an in-house starter conflicts. Excluding security auto-configuration to "make the 401 go away" is how unauthenticated endpoints reach production. <span class="tag w">3.x</span> The default filter chain lived in <code>SecurityAutoConfiguration</code>; in Boot 4 excluding that class no longer removes it.</p>
     </div>
   </div>
 

@@ -1,35 +1,34 @@
 <section class="slide" data-sec="Reference" data-title="3.x → 4.x changes">
-  <h2>What moved between Spring Boot 3 and 4</h2>
-  <p class="dek">The changes worth being able to name — in an upgrade discussion or an interview. Everything in this tab is written against 3.x; this is the delta.</p>
+  <h2>What moved between Spring Boot 3.5 and 4.2</h2>
+  <p class="dek">The changes worth being able to name — in an upgrade discussion or an interview. This tab is written against 4.2; this is what changed for anyone still on 3.5.</p>
 
   <div class="tblwrap">
     <table class="tbl">
-      <thead><tr><th>Area</th><th>Spring Boot 3.x</th><th>Spring Boot 4.0 / Framework 7</th></tr></thead>
+      <thead><tr><th>Area</th><th>Spring Boot 3.5</th><th>Spring Boot 4.2 / Framework 7.1</th></tr></thead>
       <tbody>
-        <tr><td>Baseline</td><td>Java 17, Jakarta EE 10</td><td>Java 17 still (25 recommended), Jakarta EE 11, Servlet 6.1</td></tr>
-        <tr><td>Module layout</td><td>Few large jars</td><td>Finer-grained modules — <b>the most common upgrade surprise</b>; imports move</td></tr>
-        <tr><td>Starters</td><td><code>spring-boot-starter-web</code>; one <code>-test</code> starter</td><td><code>spring-boot-starter-webmvc</code> (the old name is deprecated); a test starter per technology, <code>spring-boot-starter-&lt;technology&gt;-test</code></td></tr>
-        <tr><td>Platform versions</td><td>Hibernate 6, Spring Security 6, JUnit 5, Testcontainers 1.x</td><td>Hibernate 7, Spring Security 7, JUnit 6, Testcontainers 2 (<code>testcontainers-*</code> artifacts, <code>org.testcontainers.&lt;module&gt;</code> packages)</td></tr>
+        <tr><td>Support</td><td>Free support ended <b>30 June 2026</b>; commercial support only</td><td>4.0 free support ends 31 Dec 2026, 4.1 on 31 Jul 2027, 4.2 on 31 Dec 2027</td></tr>
+        <tr><td>Baseline</td><td>Java 17, Jakarta EE 10</td><td>Java 17 still (25 recommended, runs on 27), Jakarta EE 11, Servlet 6.1</td></tr>
+        <tr><td>Module layout</td><td>One <code>spring-boot-autoconfigure</code> jar</td><td>One module and one starter per technology — <b>the most common upgrade surprise</b>; imports move, <code>-web</code> becomes <code>-webmvc</code></td></tr>
         <tr><td>Auto-config registry</td><td><code>AutoConfiguration.imports</code> only — <code>spring.factories</code> registration was already removed in <b>Boot 3.0</b></td><td>Unchanged. Worth knowing the removal date: a starter that silently contributes nothing broke at 3.0, not at 4.0</td></tr>
-        <tr><td>HTTP clients</td><td><code>RestClient</code>, <code>HttpServiceProxyFactory</code> by hand</td><td><code>@ImportHttpServices</code> — declarative groups with shared config</td></tr>
+        <tr><td>HTTP clients</td><td><code>RestClient</code>, <code>HttpServiceProxyFactory</code> by hand</td><td><code>@ImportHttpServices</code> — declarative groups with shared config. <code>RestTemplate</code> deprecated in 4.2</td></tr>
         <tr><td>API versioning</td><td>Roll your own, or a gateway</td><td>First class: <code>@GetMapping(version = "2")</code> + <code>ApiVersionConfigurer</code></td></tr>
         <tr><td>Resilience</td><td>Spring Retry: <code>@EnableRetry</code>, <code>retryFor</code>, <code>maxAttempts</code>, <code>@Backoff</code>, <code>@Recover</code></td><td>Core <code>@Retryable</code>: <code>@EnableResilientMethods</code>, <code>includes</code>/<code>excludes</code>, <b><code>maxRetries</code></b> (retries, not attempts), flat <code>delay</code>/<code>jitter</code>/<code>multiplier</code>, <b>no <code>@Recover</code></b> — plus <code>@ConcurrencyLimit</code>. Boot no longer manages a Spring Retry version, and Spring Kafka and Spring Batch now retry on the core API</td></tr>
         <tr><td>Null safety</td><td>Spring's own <code>@Nullable</code> (JSR-305 style)</td><td>JSpecify — <code>@NullMarked</code> at package level, real tooling support</td></tr>
-        <tr><td>JSON</td><td>Jackson 2</td><td>Jackson 3 — <code>tools.jackson</code> packages (annotations stay in <code>com.fasterxml.jackson.annotation</code>), ISO-8601 dates by default, unchecked exceptions; Jackson 2 support kept but deprecated</td></tr>
-        <tr><td>Data</td><td>Repositories built at runtime</td><td>Spring Data AOT — repository queries generated during AOT processing, notably faster startup</td></tr>
-        <tr><td>Batch</td><td>Spring Batch 5; <code>-batch</code> stores job metadata in your database</td><td>Spring Batch 6; <code>-batch</code> runs <b>in memory</b> — restartable jobs need <code>spring-boot-starter-batch-jdbc</code></td></tr>
-        <tr><td>Observability</td><td>Micrometer Tracing + an OTel bridge, assembled by hand</td><td>New <code>spring-boot-starter-opentelemetry</code>; OTLP tracing keys move to <code>management.opentelemetry.tracing.export.otlp.*</code></td></tr>
-        <tr><td>Test mocks</td><td><code>@MockBean</code> (deprecated in 3.4)</td><td><code>@MockitoBean</code> / <code>@MockitoSpyBean</code></td></tr>
-        <tr><td>Testing API</td><td>MockMvc, WebTestClient, TestRestTemplate</td><td>Unified <code>RestTestClient</code> across all three</td></tr>
-        <tr><td>Removals</td><td>—</td><td>Spring JCL, <code>javax.annotation</code>, <b>Undertow entirely</b> (it does not support Servlet 6.1), legacy path matching</td></tr>
+        <tr><td>JSON</td><td>Jackson 2, <code>Jackson2ObjectMapperBuilderCustomizer</code></td><td>Jackson 3 (<code>tools.jackson</code>), <code>JsonMapperBuilderCustomizer</code> — ISO-8601 dates by default, unchecked exceptions, null into a primitive fails</td></tr>
+        <tr><td>Security, JPA, Batch</td><td>Security 6, Hibernate 6, Batch 5</td><td>Security 7 (lambda DSL only), Hibernate 7 (<code>@Where</code> → <code>@SQLRestriction</code>), Batch 6 (<code>chunk(n).transactionManager(tx)</code>); <code>-batch</code> now runs <b>in memory</b>, so restartable jobs need <code>-batch-jdbc</code></td></tr>
+        <tr><td>Observability</td><td>Micrometer Tracing + an OTel bridge, assembled by hand</td><td><code>spring-boot-starter-opentelemetry</code>; OTLP tracing keys move to <code>management.opentelemetry.tracing.export.otlp.*</code></td></tr>
+        <tr><td>Data</td><td>Repositories built at runtime</td><td>Spring Data AOT repositories — queries generated during AOT processing, faster startup</td></tr>
+        <tr><td>Test mocks</td><td><code>@MockBean</code> (deprecated in 3.4)</td><td>Removed; use <code>@MockitoBean</code> / <code>@MockitoSpyBean</code></td></tr>
+        <tr><td>Testing API</td><td>MockMvc, WebTestClient, TestRestTemplate; JUnit 5, Testcontainers 1</td><td>Unified <code>RestTestClient</code>; slices come from per-module test starters; JUnit 6, Testcontainers 2</td></tr>
+        <tr><td>Removals</td><td>—</td><td>Undertow, Spring JCL, <code>javax.annotation</code>, launch scripts, Spock support, Spring Retry version management, legacy path matching</td></tr>
         <tr><td>4.1 additions</td><td>—</td><td>Spring gRPC, lazy JDBC connections, <code>InetAddressFilter</code> SSRF mitigation, <code>@RedisListener</code></td></tr>
+        <tr><td>4.2 additions</td><td>—</td><td><code>RestTemplate</code>/<code>TestRestTemplate</code> deprecated; <code>X-Forwarded-Prefix</code> ignored unless enabled; Pulsar support deprecated; <code>-amqp</code> now means AMQP 1.0 (RabbitMQ is <code>-rabbitmq</code>); opt-in OpenTelemetry metric names; <code>ProblemDetail.instance</code> no longer filled in</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="grid2">
-    <div class="note tip"><span class="lbl">If you are asked "should we upgrade?"</span>The honest answer names a driver: support window, a CVE in a pinned transitive, startup cost in a scale-to-zero environment, or a feature you would otherwise hand-build (API versioning, resilience). "It's the latest" is not a driver, and saying so is itself a good signal.</div>
-    <div class="note"><span class="lbl">Upgrade order that works</span>Get onto the latest 3.x first and make the build green. Remove every deprecation warning. Then move to 4.x, where the remaining failures are almost all module-layout imports and Jackson defaults — both mechanical, both findable by the compiler.</div>
+    <div class="note tip"><span class="lbl">If you are asked "should we upgrade?"</span>On 3.5 there is now a non-negotiable driver: free support has ended, so CVE fixes need a commercial contract. Beyond that, name a driver: a CVE in a pinned transitive, startup cost in a scale-to-zero environment, or a feature you would otherwise hand-build (API versioning, resilience). "It's the latest" is not a driver, and saying so is itself a good signal.</div>
+    <div class="note"><span class="lbl">Upgrade order that works</span>Get onto 3.5 first and make the build green. Remove every deprecation warning. Then move to 4.x with <code>spring-boot-properties-migrator</code> on the classpath, which logs every renamed property; <code>spring-boot-starter-classic</code> keeps the old all-in-one classpath while you swap starters. The remaining failures are almost all module-layout imports and Jackson 3 — both mechanical, both findable by the compiler.</div>
   </div>
 </section>
-

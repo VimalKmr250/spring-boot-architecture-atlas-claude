@@ -26,20 +26,22 @@ ProductView byKey(String sku) { ... }
 void on(OrderPlaced event) { ... }                // and is DROPPED if no tx was active
                                                   // (fallbackExecution = true runs it anyway)
 
-// Spring Retry (3.x). @EnableRetry on a @Configuration.
-@Retryable(retryFor = TransientException.class, maxAttempts = 3,
-           backoff = @Backoff(delay = 100, multiplier = 2, random = true))
-@Recover Tax fallback(TransientException e, Basket b) { ... }</code></pre>
+// Framework 7 retry. @EnableResilientMethods on a @Configuration.
+@Retryable(includes = TransientException.class, maxRetries = 2,   // 3 calls in all
+           delay = 100, multiplier = 2, jitter = 50)
+Tax quote(Basket b) { ... }                       // no @Recover: catch in the caller
+@ConcurrencyLimit(10)                             // at most 10 concurrent callers</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
         <div class="codelabel">Testing — pick the narrowest slice that proves the thing</div>
 <pre><code class="language-java">@SpringBootTest                 // whole context. Slowest; use for real integration tests
+@AutoConfigureRestTestClient    // ...plus this to get a RestTestClient (or @AutoConfigureMockMvc)
 @WebMvcTest(OrderController.class)      // MVC layer only: JSON, validation, security rules
 @DataJpaTest                    // JPA + a real DB via Testcontainers; rolls back per test
-@JsonTest @RestClientTest @DataRedisTest        // other slices
+@JsonTest @RestClientTest @DataRedisTest        // other slices — each from its module's test starter
 
-@MockitoBean  OrderService orders;      // Boot 3.4+ — replaces the deprecated @MockBean
+@MockitoBean  OrderService orders;      // Spring Framework's own; Boot's @MockBean is gone
 @MockitoSpyBean PricingService pricing;
 
 @TestConfiguration              // extra beans for tests, NOT picked up by component scan
@@ -50,7 +52,7 @@ void on(OrderPlaced event) { ... }                // and is DROPPED if no tx was
 @Transactional                  // on a test = rollback after each method</code></pre>
       </div>
       <div class="note warn"><span class="lbl">Three traps in one slide</span><b><code>@Async</code> without a named executor</b> runs on Boot's <code>applicationTaskExecutor</code>: 8 core threads and an <b>unbounded queue</b>, so a slow downstream builds a silent backlog rather than more threads (with <code>spring.threads.virtual.enabled</code> it is a virtual-thread executor instead). Name a bounded <code>ThreadPoolTaskExecutor</code> with a rejection policy — and know that declaring any <code>Executor</code> bean makes Boot's own back off, unless you register yours with <code>@Bean(defaultCandidate = false)</code>. <b><code>fixedRate</code></b> can overlap runs if one takes longer than the interval; <code>fixedDelay</code> cannot. <b><code>@Transactional</code> on a test</b> rolls back — which means it also hides the constraint violations that only fire at commit.</div>
-      <div class="note tip"><span class="lbl"><span class="tag a">Boot 4</span> the retry annotation you know is not the one you get</span>Framework 7 ships its own <code>@Retryable</code> in <code>org.springframework.resilience.annotation</code> (the programmatic <code>RetryTemplate</code> lives in <code>org.springframework.core.retry</code>), and it is <b>not</b> a drop-in rename. <code>retryFor</code>/<code>noRetryFor</code> become <code>includes</code>/<code>excludes</code>; the nested <code>@Backoff</code> flattens into <code>delay</code>/<code>multiplier</code>/<code>jitter</code>/<code>maxDelay</code>; <code>maxAttempts = 3</code> becomes <code>maxRetries = 2</code> — it counts <em>retries</em>, not attempts, so a straight copy silently gives you one extra call; there is <b>no <code>@Recover</code></b>, so recovery moves to a <code>catch</code> in the caller; and nothing is advised at all without <code>@EnableResilientMethods</code>. <code>@ConcurrencyLimit</code> arrives alongside it for bulkheads. Keep Spring Retry on the classpath if you rely on <code>@Recover</code>.</div>
+      <div class="note tip"><span class="lbl"><span class="tag w">3.x</span> the retry annotation you knew was Spring Retry's</span>Framework 7's <code>@Retryable</code> lives in <code>org.springframework.resilience.annotation</code>, and it is <b>not</b> a drop-in rename of Spring Retry's. <code>retryFor</code>/<code>noRetryFor</code> became <code>includes</code>/<code>excludes</code>; the nested <code>@Backoff</code> flattened into <code>delay</code>/<code>multiplier</code>/<code>jitter</code>/<code>maxDelay</code>; <code>maxAttempts = 3</code> becomes <code>maxRetries = 2</code> — it counts <em>retries</em>, not attempts, so a straight copy silently gives you one extra call; there is <b>no <code>@Recover</code></b>; and nothing is advised at all without <code>@EnableResilientMethods</code>. Boot 4 no longer manages the Spring Retry version, so if you keep it for <code>@Recover</code>, pin the version yourself.</div>
     </div>
   </div>
 </section>

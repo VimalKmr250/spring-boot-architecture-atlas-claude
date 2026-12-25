@@ -16,10 +16,11 @@ class OrderStreamsConfig {                // NOT "StreamsConfig" — that name i
   application-id: order-enrichment        # = consumer group AND state store namespace
   properties:
     processing.guarantee: exactly_once_v2   # EOS for Kafka-to-Kafka
+    group.protocol: streams                 # KIP-1071 rebalance protocol, GA in Kafka 4.2
     num.standby.replicas: 1                 # warm failover for state
     state.dir: /var/lib/streams             # MUST be a persistent volume
     commit.interval.ms: 100
-    default.deserialization.exception.handler:
+    deserialization.exception.handler:      # the old default.* name is deprecated
       org.apache.kafka.streams.errors.LogAndContinueExceptionHandler</code></pre>
       <div class="codelabel" style="margin-top:14px">Interactive queries — serve the state over HTTP</div>
 <pre><code class="language-java">@RestController
@@ -47,7 +48,7 @@ void countsOrdersPerCustomer() {
 
     try (var driver = new TopologyTestDriver(builder.build(), props)) {
         var in  = driver.createInputTopic("orders.order.placed.v1",
-                      new StringSerializer(), new JsonSerializer&lt;OrderPlaced&gt;());
+                      new StringSerializer(), new JacksonJsonSerializer&lt;OrderPlaced&gt;());
         var out = driver.createOutputTopic("analytics.customer.ordercount.v1",
                       new StringDeserializer(), new LongDeserializer());
 
@@ -59,7 +60,7 @@ void countsOrdersPerCustomer() {
 }
 // Milliseconds, deterministic, and it advances event time however you like.</code></pre>
       </div>
-      <div class="note warn"><span class="lbl">State needs a persistent volume</span>Running a stateful Streams app on ephemeral pod storage means every restart rebuilds every store from its changelog. With a large store that is minutes of unavailability on each deploy. Use a StatefulSet with a volume, plus static membership so a rolling restart does not reassign tasks at all.</div>
+      <div class="note warn"><span class="lbl">State needs a persistent volume</span>Running a stateful Streams app on ephemeral pod storage means every restart rebuilds every store from its changelog. With a large store that is minutes of unavailability on each deploy. Use a StatefulSet with a volume, plus static membership so a rolling restart does not reassign tasks at all. Kafka 4.4 adds transactional state stores (KIP-892, <code>enable.transactional.statestores</code>, off by default): with exactly-once, a crash no longer forces the store to be wiped and rebuilt from the changelog.</div>
       <div class="note tip"><span class="lbl">Interactive queries: know the limit</span>They let a Streams app serve its own aggregates with no database — elegant, and it makes availability depend on the Streams rebalance state. For a customer-facing read API, projecting into PostgreSQL is usually the calmer choice.</div>
     </div>
   </div>

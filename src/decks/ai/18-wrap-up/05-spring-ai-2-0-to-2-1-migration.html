@@ -1,0 +1,32 @@
+<section class="slide" data-sec="Wrap-up" data-title="Spring AI 2.0 to 2.1 migration">
+  <h2>Spring AI 2.0 → 2.1: one deprecation to plan for, and several features to adopt</h2>
+  <p class="dek">Spring AI 2.1.0 shipped on 20 November 2026 and needs Spring Boot 4.2. Unlike 1.x → 2.0, most 2.0 code compiles unchanged. The work is moving chat memory to the session API before 3.0 removes it, and deciding which new features to switch on. Every row below was checked against the 2.1.0 jars, and the behaviour rows were run against a stub model.</p>
+
+  <div class="tblwrap">
+    <table class="tbl">
+      <thead><tr><th>Area</th><th>2.0</th><th>2.1</th></tr></thead>
+      <tbody>
+        <tr><td>Baseline</td><td>Boot 4.0/4.1</td><td>Boot 4.2 (Framework 7.1); 2.1.1 builds on Boot 4.2.1, and 2.0.4 is the last 2.0 patch so far</td></tr>
+        <tr><td>Chat memory</td><td><code>ChatMemory</code>, <code>MessageWindowChatMemory</code>, <code>MessageChatMemoryAdvisor</code>, chat memory repositories</td><td>All deprecated for removal in 3.0. Use <code>SessionService</code> + <code>SessionAdvisors</code>; JDBC starter <code>spring-ai-starter-model-session-jdbc</code>, new <code>AI_SESSION*</code> tables. <code>VectorStoreChatMemoryAdvisor</code> is unchanged</td></tr>
+        <tr><td>Memory and tools</td><td>Stored the question and the final answer only</td><td>The memory advisor runs inside the tool loop: tool calls and results are stored too</td></tr>
+        <tr><td>History size</td><td>20-message window by default</td><td>The whole session unless you configure compaction: <code>TurnCountTrigger</code> + <code>WindowCompactionStrategy</code>, optionally with a summariser</td></tr>
+        <tr><td>Missing id</td><td><code>IllegalArgumentException: conversationId cannot be null</code></td><td><code>IllegalStateException: No session ID found in advisor context</code></td></tr>
+        <tr><td>Tool confirmation</td><td>Build pending actions yourself</td><td><code>@Tool(requiresConfirmation = true)</code> pauses the loop; resume with <code>ToolCallDecisions</code>; <code>spring.ai.tools.confirmation.*</code></td></tr>
+        <tr><td>MCP</td><td>MCP Java SDK 2.0</td><td>MCP Java SDK 2.2 (2.2.1 from Spring AI 2.1.1); <code>protocol: modern</code> for the session-less 2026-07-28 spec revision</td></tr>
+        <tr><td>OpenAI</td><td>Chat Completions</td><td>Still the default; <code>spring.ai.openai.chat.api: responses</code> uses the Responses API and its hosted tools</td></tr>
+        <tr><td>Anthropic</td><td><code>temperature</code>, <code>top-p</code>, <code>top-k</code> properties</td><td>Deprecated: "Anthropic API 2026-10-21 rejects sampling options"</td></tr>
+        <tr><td>Refusals</td><td>Raw finish reason strings; a filtered reply fails to parse</td><td><code>FinishReasonCategory</code>; <code>.entity()</code> throws <code>ContentFilteredException</code> or <code>GuardrailRefusalException</code></td></tr>
+        <tr><td>RAG</td><td>Write your own re-ranker</td><td><code>DecisionModel</code> and <code>DecisionDocumentReranker</code>; <code>TokenTextSplitter</code> gains <code>withChunkOverlap</code></td></tr>
+        <tr><td>Messages</td><td>Text, tool calls and media as separate fields</td><td>An ordered list of parts (text, tool calls, media, reasoning); <code>getText()</code> and friends are views over it</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note warn"><span class="lbl">Then take 2.1.1 (18 December 2026)</span>It fixes three CVEs, two in the MCP server transports and one in <code>ParagraphPdfDocumentReader</code>, and moves to MCP Java SDK 2.2.1. Four changes can break you. The default OpenAI chat model is now <code>gpt-5.4-mini</code>, because OpenAI retired <code>gpt-5-mini</code> on 11 December. <code>RedisVectorStore.searchByText</code> now escapes <code>field == 'value'</code> filter values itself, so remove any escaping you added by hand. <code>MarkdownDocumentReader</code>'s <code>String</code> constructors reject patterns such as <code>classpath:docs/*.md</code>. A Google GenAI <code>Client</code> you build yourself now defaults to API <code>v1</code>, which rejects tool calling. 2.0.4 brings the same CVE fixes and the OpenAI and Redis changes to 2.0.</div>
+
+  <div class="grid3">
+    <div class="card"><h4>Order of work</h4><p>Boot 4.2 first, then the Spring AI BOM. Fix deprecation warnings: chat memory, then Anthropic sampling options. Add compaction before you switch to sessions, or prompts grow without limit. Then mark write tools with <code>requiresConfirmation</code>.</p></div>
+    <div class="card"><h4>Behaviour, not just compilation</h4><p>Sessions store more than chat memory did (tool calls and results) and send more unless compacted. Check token usage per turn, what lands in the database, and your redaction order, using the stub-model tests and the evaluation set.</p></div>
+    <div class="card"><h4>Source</h4><p>Spring AI reference documentation, "Upgrade notes", and the Spring AI 2.1.0 GA announcement (20 November 2026), which also lists 13 security fixes shipped in 2.1.0 and 2.0.3, and the 2.1.1 and 2.0.4 announcement (18 December 2026).</p></div>
+  </div>
+</section>

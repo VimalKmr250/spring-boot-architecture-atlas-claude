@@ -114,9 +114,10 @@ public class Pinning {
 }</code></pre>
       </div>
       <div class="codewrap">
-        <div class="codelabel">Output on JDK 21, then on JDK 25 · Pinning.java</div>
+        <div class="codelabel">Output on JDK 21, JDK 25 and JDK 27 · Pinning.java</div>
 <pre><code class="language-plaintext">21: synchronized 1104 ms, ReentrantLock 116 ms
-25: synchronized 127 ms, ReentrantLock 103 ms</code></pre>
+25: synchronized 127 ms, ReentrantLock 103 ms
+27: synchronized 122 ms, ReentrantLock 103 ms</code></pre>
       </div>
     </div>
   </div>
@@ -124,6 +125,6 @@ public class Pinning {
   <div class="grid3">
     <div class="note bad"><span class="lbl">Pinning</span>A virtual thread that cannot unmount holds its carrier while it waits. On JDK 21 to 23 that happened inside <code>synchronized</code>: with one carrier, ten 100 ms sleeps ran one after another, for over a second. JDK 24 fixed it (JEP 491), and on 25 they overlap again. Native code and foreign calls still pin. The JFR event <code>jdk.VirtualThreadPinned</code> reports where.</div>
     <div class="note warn"><span class="lbl">Where they do not help</span>CPU-bound work: there are still only as many carriers as cores. Pooling them: they are cheap, so create one per task. Unlimited fan-out: 100,000 threads can open 100,000 connections, so bound the downstream with a <code>Semaphore</code> or a connection pool, as <a data-deck="lld" data-slide="Virtual threads and structured concurrency">the LLD slide</a> does.</div>
-    <div class="note tip"><span class="lbl">The companions</span><code>ScopedValue</code> is final in JDK 25 (JEP 506) and replaces most <code>ThreadLocal</code> use. <code>StructuredTaskScope</code> runs subtasks as one unit that fails and cancels together; it is still a preview API in 25 (JEP 505), so this tab's code does not use it.</div>
+    <div class="note tip"><span class="lbl">The companions</span><code>ScopedValue</code> is final in JDK 25 (JEP 506) and replaces most <code>ThreadLocal</code> use. <code>StructuredTaskScope</code> runs subtasks as one unit that fails and cancels together; it is still a preview API in 25 (JEP 505) and in 27 (JEP 533), so this tab's code does not use it.</div>
   </div>
 </section>

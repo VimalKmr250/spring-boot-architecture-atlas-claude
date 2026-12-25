@@ -1,6 +1,6 @@
 <section class="slide" data-sec="Middleware" data-title="Gateway configuration">
   <h2>What a gateway config actually contains</h2>
-  <p class="dek">Spring Cloud Gateway, doing the five things a gateway should do and nothing else. Note that resilience settings live here <em>and</em> in the application — defence in depth, different budgets.</p>
+  <p class="dek">Spring Cloud Gateway (the WebFlux server, Gateway 5.1 in Spring Cloud 2026.0, the release train for Boot 4.2), doing the five things a gateway should do and nothing else. Note that resilience settings live here <em>and</em> in the application — defence in depth, different budgets.</p>
 
   <div class="codewrap">
     <div class="codelabel">gateway/application.yaml</div>
@@ -8,8 +8,7 @@
   cloud:
     gateway:
       server:
-        webflux:                                  # the root since Spring Cloud 2025.0;
-                                                  # plain spring.cloud.gateway.* is the old one
+        webflux:                                  # the prefix since Spring Cloud 2025.0
           default-filters:
             - RemoveRequestHeader=Cookie          # cookies terminate at the BFF, never reach services
             - AddRequestHeader=X-Request-Source, gateway
@@ -47,5 +46,7 @@ management:
     <div class="card"><h4>Rate limit by identity</h4><p>Limiting by IP punishes every user behind one corporate NAT. Key on the authenticated subject, fall back to IP only for anonymous traffic.</p></div>
     <div class="card"><h4>Timeout budget, top down</h4><p>Client 10 s &gt; gateway 8 s &gt; service 5 s &gt; downstream call 2 s. Each hop's timeout must be shorter than its caller's, or retries pile up behind a caller that already gave up.</p></div>
   </div>
+
+  <div class="note warn"><span class="lbl">Upgrading an old gateway</span>Spring Cloud 2025.0 moved every WebFlux gateway key from <code>spring.cloud.gateway.*</code> to <code>spring.cloud.gateway.server.webflux.*</code>, and the MVC server to <code>spring.cloud.gateway.server.webmvc.*</code>. Gateway 5.1 has no metadata or migration support for the old prefix. A route file still on it starts without an error and serves no routes, so check the actuator <code>gateway</code> endpoint after the upgrade.</div>
 </section>
 

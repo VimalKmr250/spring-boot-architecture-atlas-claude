@@ -85,6 +85,7 @@ class GuardedAssistant {
           </tbody>
         </table>
       </div>
+      <div class="note"><span class="lbl">Refusals are typed in 2.1</span>Every finish reason now maps to a provider-neutral <code>FinishReasonCategory</code>. Provider safety stops (<code>content_filter</code>, <code>refusal</code>, <code>guardrail_intervened</code>, <code>SAFETY</code>) all become <code>FILTERED</code>. If <code>.entity(...)</code> gets a filtered reply with nothing to convert, it throws <code>ContentFilteredException</code> rather than a parsing error. A refusal from a guardrail advisor throws its subclass <code>GuardrailRefusalException</code>. Verified with <code>SafeGuardAdvisor</code> and a stub model: the exception carries the failure response, and the model was never called. Catch the parent type, log it as a block and answer the user.</div>
       <div class="note warn"><span class="lbl">Guardrails reduce risk; they do not remove it</span>Word lists and classifiers are bypassable, and output guards see only the text, not the consequences. The controls that hold under attack are structural: what the tools can do, whose data retrieval can reach, and which actions need a person.</div>
       <div class="note"><span class="lbl">Streaming changes output guards</span>When you stream, users see text before an output check can run. Stream only where the risk is low, buffer and check for sensitive use cases, or moderate in chunks and cut the stream when a chunk is flagged.</div>
     </div>

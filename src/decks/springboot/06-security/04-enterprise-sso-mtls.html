@@ -10,7 +10,8 @@
   signing.credentials:
     - private-key-location: classpath:sp.key
       certificate-location: classpath:sp.crt
-# starter: spring-boot-starter-security + spring-security-saml2-service-provider</code></pre>
+# starter: spring-boot-starter-security-saml2. Its OpenSAML 5 jars are published
+# to Shibboleth's Maven repository, not Maven Central: add that repository.</code></pre>
 <pre style="margin-top:10px"><code class="language-java">http.saml2Login(withDefaults())
     .saml2Logout(withDefaults());</code></pre>
       <div class="codelabel" style="margin-top:14px">OIDC login, plus relaying the token onward</div>
@@ -43,8 +44,8 @@
   client-auth: need                 # reject callers without a valid client cert
   trust-store: classpath:truststore.p12
   trust-store-password: ${TRUSTSTORE_PW}
-# Then map the cert subject to an Authentication:
-# http.x509(x -> x.subjectPrincipalRegex("CN=(.*?)(?:,|$)"))</code></pre>
+# Then map the cert subject to an Authentication (CN by default):
+# http.x509(x -> x.x509PrincipalExtractor(new SubjectX500PrincipalExtractor()))</code></pre>
       </div>
       <div class="note tip"><span class="lbl">Let the platform do it</span>A service mesh issues and rotates workload certificates automatically and gives you mTLS with no application code and no certificate expiry incidents at 3am on a bank holiday. Hand-managed truststores in a Spring config are a maintenance burden that outlives whoever set them up.</div>
     </div>

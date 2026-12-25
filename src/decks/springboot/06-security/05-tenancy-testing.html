@@ -32,8 +32,8 @@ class OrderJpaEntity {
 // Pooled connections: select set_config('app.tenant_id', ?, true) at the
 // start of EVERY transaction (true = local to it, so it cannot leak).</code></pre>
       <div class="codelabel" style="margin-top:14px">Testing security</div>
-<pre><code class="language-java">@WebMvcTest(OrderController.class)
-class OrderControllerSecurityTest {
+<pre><code class="language-java">@WebMvcTest(OrderController.class)    // spring-boot-starter-webmvc-test
+class OrderControllerSecurityTest {   // + spring-boot-starter-security-test for @WithMockUser
 
     @Test @WithMockUser(roles = "OPS")
     void opsCanCancelAnyOrder() throws Exception { ... }

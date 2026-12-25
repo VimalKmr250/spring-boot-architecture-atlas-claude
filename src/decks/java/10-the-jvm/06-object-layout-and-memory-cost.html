@@ -1,10 +1,10 @@
 <section class="slide" data-sec="The JVM" data-title="Object layout and memory cost">
   <h2>Every object pays a header and rounds up to 8 bytes, so a boxed int costs four times an int</h2>
-  <p class="dek">On a 64-bit HotSpot with a heap under 32 GB, an object starts with a 12-byte header: an 8-byte mark word for the hash, locking and GC age, and a 4-byte compressed class pointer. Fields follow, and the total rounds up to a multiple of 8. References are 4 bytes. JDK 25 can shrink the header to 8 bytes with compact object headers (JEP 519), an opt-in product flag. The per-object rows below count allocated bytes; the map line measures heap in use after a full GC.</p>
+  <p class="dek">With JDK 25's defaults on a 64-bit HotSpot with a heap under 32 GB, an object starts with a 12-byte header: an 8-byte mark word for the hash, locking and GC age, and a 4-byte compressed class pointer. Fields follow, and the total rounds up to a multiple of 8. References are 4 bytes. JDK 25 can shrink the header to 8 bytes with compact object headers (JEP 519), an opt-in product flag; JDK 27 makes them the default (JEP 534), and <code>-XX:-UseCompactObjectHeaders</code> brings the 12-byte header back. The per-object rows below count allocated bytes; the map line measures heap in use after a full GC.</p>
 
   <figure>
     <div class="figbox">
-      <svg viewBox="0 0 900 150" role="img" aria-label="Byte layouts at 20 pixels per byte. An Integer with default headers: an 8-byte mark word, a 4-byte class pointer and the 4-byte int value, 16 bytes. A Long with default headers: mark word, class pointer, 4 bytes of padding to align the long, then the 8-byte value, 24 bytes. A Long with compact object headers: one 8-byte header holding both, then the 8-byte value, 16 bytes.">
+      <svg viewBox="0 0 900 150" role="img" aria-label="Byte layouts at 20 pixels per byte. An Integer with JDK 25's default headers: an 8-byte mark word, a 4-byte class pointer and the 4-byte int value, 16 bytes. A Long with those headers: mark word, class pointer, 4 bytes of padding to align the long, then the 8-byte value, 24 bytes. A Long with compact object headers: one 8-byte header holding both, then the 8-byte value, 16 bytes.">
         <g font-size="10" fill="currentColor" font-family="IBM Plex Mono, monospace">
           <text x="20" y="34">Integer</text>
           <rect x="160" y="18" width="160" height="26" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.45"></rect><text x="240" y="35" text-anchor="middle">mark word 8</text>
@@ -57,9 +57,17 @@ public class ObjectSize {
         return ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed();
     }
 
+    static String compactHeaders() {                     // the JVM's setting, whichever way it was chosen
+        try {
+            return ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class)
+                    .getVMOption("UseCompactObjectHeaders").getValue();
+        } catch (IllegalArgumentException e) {
+            return "not in this JDK";                      // JDK 23 and earlier
+        }
+    }
+
     public static void main(String[] args) {
-        System.out.println("compact object headers: " + ManagementFactory.getRuntimeMXBean().getInputArguments()
-                .contains("-XX:+UseCompactObjectHeaders"));
+        System.out.println("compact object headers: " + compactHeaders());
         System.out.printf("%-26s %3d bytes%n", "new Object()", each(i -&gt; new Object()));
         System.out.printf("%-26s %3d bytes%n", "Integer (not cached)", each(i -&gt; Integer.valueOf(1_000 + i)));
         System.out.printf("%-26s %3d bytes%n", "Long", each(i -&gt; Long.valueOf(1_000 + i)));
@@ -87,7 +95,7 @@ public class ObjectSize {
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="split" style="gap:12px">
         <div class="codewrap">
-          <div class="codelabel">Output on JDK 25 · defaults</div>
+          <div class="codelabel">Output on JDK 25 · defaults; JDK 27 prints the same with -XX:-UseCompactObjectHeaders</div>
 <pre><code class="language-plaintext">compact object headers: false
 new Object()                16 bytes
 Integer (not cached)        16 bytes
@@ -101,7 +109,7 @@ String.valueOf(10_000 + i)  48 bytes
 1M int-&gt;int entries kept alive: HashMap 74 bytes each, int[] 4 bytes each (1000000, 1000000)</code></pre>
         </div>
         <div class="codewrap">
-          <div class="codelabel">-XX:+UseCompactObjectHeaders</div>
+          <div class="codelabel">JDK 25 with -XX:+UseCompactObjectHeaders · JDK 27's default, where the map line read 66</div>
 <pre><code class="language-plaintext">compact object headers: true
 new Object()                 8 bytes
 Integer (not cached)        16 bytes

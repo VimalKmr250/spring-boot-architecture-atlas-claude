@@ -48,6 +48,17 @@ class OrderEventFlowIT {
                .untilAsserted(() -&gt; assertThat(dltRecords()).hasSize(1));
     }
 }</code></pre>
+      <div class="codelabel" style="margin-top:14px">KafkaContainerConfig.java — the broker you run, in a container</div>
+<pre><code class="language-java">@TestConfiguration(proxyBeanMethods = false)
+class KafkaContainerConfig {
+    @Bean
+    @ServiceConnection                    // Boot reads the bootstrap servers from it
+    KafkaContainer kafka() {              // org.testcontainers.kafka (Testcontainers 2)
+        return new KafkaContainer("apache/kafka-native:4.4.0");
+    }
+}
+// Verified: all three tests pass on Boot 4.2.0 against this image, with
+// group.protocol: consumer and JacksonJsonSerializer, in about 12 seconds.</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="note tip"><span class="lbl">Testcontainers over <code>@EmbeddedKafka</code></span>Embedded Kafka is faster to start but is not the broker you run — it diverges on version, on configuration, and on transactional behaviour. With container reuse, Testcontainers costs a few seconds once per build and tests the real thing.</div>

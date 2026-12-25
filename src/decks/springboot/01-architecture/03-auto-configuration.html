@@ -1,6 +1,6 @@
 <section class="slide" data-sec="Architecture" data-title="Auto-configuration">
   <h2>Auto-configuration, mechanically</h2>
-  <p class="dek">Three annotations, one file of class names, and a pile of conditions. No reflection tricks, nothing hidden — you can read the whole chain yourself, and you should once.</p>
+  <p class="dek">Three annotations, a file of class names in every Boot module jar, and a pile of conditions. No reflection tricks, nothing hidden — you can read the whole chain yourself, and you should once.</p>
 
   <div class="split">
     <div class="codewrap">
@@ -16,18 +16,22 @@ public class ShopApplication {
 @SpringBootConfiguration    // a @Configuration, marked as THE primary one
 @EnableAutoConfiguration    // pull in auto-config classes
 @ComponentScan              // scan this package and below</code></pre>
-      <div class="codelabel" style="margin-top:14px">Inside spring-boot-autoconfigure.jar</div>
+      <div class="codelabel" style="margin-top:14px">Inside spring-boot-jdbc.jar · Boot 4.2</div>
 <pre><code class="language-yaml">META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
 
-org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
-org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
-org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration
-...about 150 more, one class name per line</code></pre>
+org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+org.springframework.boot.jdbc.autoconfigure.JdbcClientAutoConfiguration
+org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration
+...6 more, one class name per line
+
+# spring-boot-hibernate.jar lists HibernateJpaAutoConfiguration,
+# spring-boot-webmvc.jar lists WebMvcAutoConfiguration, and so on:
+# each module jar lists only its own classes</code></pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="codewrap">
         <div class="codelabel">A real auto-configuration class, trimmed</div>
-<pre><code class="language-java">@AutoConfiguration(before = { HibernateJpaAutoConfiguration.class })
+<pre><code class="language-java">@AutoConfiguration(before = DataSourceInitializationAutoConfiguration.class)
 @ConditionalOnClass({ DataSource.class, EmbeddedDatabaseType.class })
 @ConditionalOnMissingBean(type = "io.r2dbc.spi.ConnectionFactory")
 @EnableConfigurationProperties(DataSourceProperties.class)
@@ -41,8 +45,9 @@ public class DataSourceAutoConfiguration {
     HikariDataSource dataSource(DataSourceProperties properties) { ... }
 }</code></pre>
       </div>
-      <div class="note tip"><span class="lbl">The order of events</span><b>1.</b> <code>@EnableAutoConfiguration</code> reads every <code>AutoConfiguration.imports</code> on the classpath. <b>2.</b> Each class's conditions are evaluated. <b>3.</b> Surviving classes are ordered by <code>before</code>/<code>after</code>. <b>4.</b> Their <code>@Bean</code> methods run — but only after your own <code>@Configuration</code> classes are registered, which is why <code>@ConditionalOnMissingBean</code> can see your beans.</div>
+      <div class="note tip"><span class="lbl">The order of events</span><b>1.</b> <code>@EnableAutoConfiguration</code> reads every <code>AutoConfiguration.imports</code> on the classpath — one per Boot module jar you depend on. <b>2.</b> Each class's conditions are evaluated. <b>3.</b> Surviving classes are ordered by <code>before</code>/<code>after</code>. <b>4.</b> Their <code>@Bean</code> methods run — but only after your own <code>@Configuration</code> classes are registered, which is why <code>@ConditionalOnMissingBean</code> can see your beans.</div>
       <div class="note warn"><span class="lbl">Legacy detail worth knowing</span>Before Boot 2.7 this list lived in <code>META-INF/spring.factories</code> under an <code>EnableAutoConfiguration</code> key. Boot 2.7 introduced the <code>.imports</code> file and read both; <b>Boot 3.0 removed the <code>spring.factories</code> route entirely</b>. An old in-house starter that never migrated contributes nothing — with no error, because other <code>spring.factories</code> keys still work, so the file looks fine. If a starter mysteriously stopped applying on the 2.x→3.x upgrade, this is why.</div>
+      <div class="note"><span class="tag w">3.x</span> One <code>spring-boot-autoconfigure.jar</code> held about 150 of these classes, under <code>org.springframework.boot.autoconfigure.jdbc</code>, <code>.orm.jpa</code>, <code>.web.servlet</code> and so on. Boot 4 moved each into its technology's module (<code>org.springframework.boot.jdbc.autoconfigure</code>, <code>…hibernate.autoconfigure</code>, <code>…webmvc.autoconfigure</code>); the old jar now holds only 12 core classes such as <code>TaskExecutionAutoConfiguration</code>. Any <code>exclude =</code> or <code>@AutoConfigureAfter</code> that names a class by its 3.x package stops compiling.</div>
     </div>
   </div>
 </section>
